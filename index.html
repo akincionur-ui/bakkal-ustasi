@@ -371,7 +371,7 @@ let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000)
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="3.0";
+const SURUM="3.1";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -1106,7 +1106,14 @@ document.getElementById("pn").addEventListener("click",e=>{const b=e.target.clos
  beep(700,.08);save();panelCiz()});
 document.getElementById("pn").addEventListener("change",e=>{const i=e.target.closest("input[data-k]");if(!i)return;const k=i.dataset.k,v=Math.round(+i.value);S.price??={};
  if(!v||v<1||v>9999||v===refF(k))delete S.price[k];else S.price[k]=v;save();const y=document.getElementById("pnic").scrollTop;panelCiz();document.getElementById("pnic").scrollTop=y});
-start();requestAnimationFrame(loop);
+/* çıkınca oyun durur ve kaydedilir; dönünce "Devam et" ile kaldığın yerden sürer */
+function kaydet(){if(C.phase!=="city"||!S.name)return;if(cam)S.cam={x:cam.x,y:cam.y};save()}
+function cik(){if(!S.name||C.phase==="name")return;durdu=true;drag=null;cut=null;pour=false;pan=null;kaydet()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cik()});
+addEventListener("pagehide",cik);
+setInterval(()=>{if(!durdu)kaydet()},3000);
+{const donus=!!S.name;if(S.cam)cam={...S.cam};start();if(donus&&!S.bankrupt)durdu=true}
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
