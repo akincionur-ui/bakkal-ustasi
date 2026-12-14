@@ -371,7 +371,7 @@ let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000)
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="2.5";
+const SURUM="2.6";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -541,7 +541,7 @@ function krediOde(){let haciz=false;for(const k of S.kredi||[]){const t=Math.min
  if(haciz){const ad=hacizEt();if(ad){S.news=`Banka el koydu: ${ad}`;say(S.news)}}
  S.kredi=(S.kredi||[]).filter(k=>k.kalan>0)}
 /* ---- Heyecan: baş rakip, süreli ihaleler, ani olaylar ---- */
-const YARIS=17,BOSS="Demir Holding";
+const YARIS=17,BOSS="Demir Holding",BOSS_ESIK=6;
 const benimSayi=()=>isletme().length+4*Object.keys(S.avm||{}).length;
 const demirSayi=()=>Object.values(S.taken||{}).filter(v=>v==="d").length;
 const devirBedeli=()=>150000+25000*demirSayi();
@@ -590,8 +590,13 @@ function olayAc(){const keys=Object.keys(S.plots),mallar=isletme().filter(malli)
 function heyecanTick(d){if(C.phase!=="city"||PNL||!d)return;
  if(card){if(card.guncelle){card.sure-=d;card.guncelle(d)}return}
  if(yarisKontrol())return;
- const H=(S.h??={boss:150,ihale:120,olay:75}),basladi=S.day>=2||benimSayi()>=2;
- H.boss-=d;H.ihale-=d;H.olay-=d;
+ const H=(S.h??={boss:150,ihale:120,olay:75});
+ /* holding ancak sen büyüyünce sahneye çıkar */
+ if(!S.bossAktif){if(benimSayi()>=BOSS_ESIK){S.bossAktif=true;H.boss=90;H.ihale=60;S.news=`${BOSS} şehre geldi.`;beep(150,.5);save();
+   card={t:`${BOSS} şehre geldi`,lines:["Büyüdüğünü fark ettiler.","Arsa kapacak, ihalede karşına çıkacak.",`Şehir yarışı: ${YARIS} arsaya ilk ulaşan kazanır.`],btns:[{t:"Gelsinler",fn:()=>{}}]};return}
+  for(const k in S.taken)if(S.taken[k]==="d")delete S.taken[k]}
+ const basladi=S.bossAktif;
+ H.boss-=d;H.olay-=d;if(basladi)H.ihale-=d;
  if(basladi&&H.boss<=0){H.boss=benimSayi()>=8?110:160;bossHamle()}
  else if(basladi&&H.ihale<=0){H.ihale=ihaleAc()?200+rnd(100):30}
  else if(H.olay<=0){H.olay=olayAc()?110+rnd(80):30}}
@@ -834,8 +839,8 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  rr(6,6,348,74,"#1a222bf2",8);fit(S.name||"",170,21,190,16,"#fff");tx(`${unvan().toUpperCase()} · ${label(S.day).toUpperCase()} · v${SURUM}`,150,37,9,"#8f9ba7");rr(PEN.a,PEN.b,PEN.w,20,"#24705a",6);tx("Panel",PEN.a+29,PEN.b+10,11,"#fff");
  fit(`Saat ${saatYazi(anlik())}  ·  Kasa ${tl(S.money||0)}  ·  İtibar ${S.rep}${S.debt?"  ·  Borç "+S.debt:""}`,180,52,336,12,S.money<0?"#ff8a7a":"#e0bd75");
  rr(16,62,328,12,"#3d5f86",5);rr(16,62,Math.max(30,328*sh/100),12,"#9c4239",5);tx(`Senin payın %${sh}`,22,68,8,"#fff","left");tx(`${activeRivals().length} rakip %${100-sh}`,338,68,8,"#fff","right");
- rr(12,83,336,17,"#1a222bee",6);tx(`Sen ${benimSayi()}`,20,91.5,10,"#7fe0b4","left");tx(S.kazandi?"ŞEHİR SENİN":`ŞEHİR YARIŞI · hedef ${YARIS}`,180,91.5,9,"#e0bd75");tx(`Demir ${demirSayi()}`,340,91.5,10,"#ff9a8a","right");
- if(S.news){rr(12,103,336,20,"#1a222bee",8);fit(S.news,180,113,318,11,"#f0a097")}
+ if(S.bossAktif){rr(12,83,336,17,"#1a222bee",6);tx(`Sen ${benimSayi()}`,20,91.5,10,"#7fe0b4","left");tx(S.kazandi?"ŞEHİR SENİN":`ŞEHİR YARIŞI · hedef ${YARIS}`,180,91.5,9,"#e0bd75");tx(`Demir ${demirSayi()}`,340,91.5,10,"#ff9a8a","right")}
+ if(S.news){const ny=S.bossAktif?103:85;rr(12,ny,336,20,"#1a222bee",8);fit(S.news,180,ny+10,318,11,"#f0a097")}
  rr(0,572,360,68,"#1a222bf2",0);
  const w=S.work;
  [[JOB,"#8a6427","Nakliye",S.trips?.length?`dönüş ${Math.ceil(Math.min(...S.trips.map(q=>q.left)))} sn`:"sefer yolla"],[GO,"#24705a",S.staff?"Dükkân":"Tezgâha geç",S.staff?"yönet":w&&!w.yari?"çırak satışta":"60 sn = 3 saat"],[HELP,"#3d5f86","Eleman",S.staff?"çalışıyor":"eleman al"]].forEach(([r,c,t1,t2])=>{rr(r.a,r.b,r.w,r.h,c,8);tx(t1,r.a+r.w/2,r.b+20,13,"#fff");tx(t2,r.a+r.w/2,r.b+38,10,"#ffffffbb")});
