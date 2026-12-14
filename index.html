@@ -86,7 +86,24 @@ let audio;
 function play(f,d,type){const o=audio.createOscillator(),g=audio.createGain(),n=audio.currentTime+.02,len=Math.max(.14,d);
  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.18,n+.01);g.gain.setValueAtTime(.18,n+len-.04);g.gain.exponentialRampToValueAtTime(.0001,n+len);
  o.connect(g).connect(audio.destination);o.start(n);o.stop(n+len+.02)}
-function beep(f,d=.08,type="square"){try{wake();if(audio.state=="running")play(f,d,type);else audio.resume().then(()=>play(f,d,type))}catch{}}
+function beep(f,d=.08,type="square"){if(C?.phase==="city"||C?.phase==="name")return;/* haritada ses yok */try{wake();if(audio.state=="running")play(f,d,type);else audio.resume().then(()=>play(f,d,type))}catch{}}
+/* harita müziği: yumuşak akorlar ve seyrek tınılar; yalnız haritada, oyun durunca susar */
+let muzikAcik=true,mz=null,mzSira=0,mzAdim=0;
+try{muzikAcik=localStorage.getItem("bakkal-muzik")!=="0"}catch{}
+const AKOR=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,329.6]];
+function nota(f,n,sure,ses,tip,giris){const o=audio.createOscillator(),g=audio.createGain();o.type=tip;o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(ses,n+giris);g.gain.exponentialRampToValueAtTime(.0001,n+sure);o.connect(g).connect(mz);o.start(n);o.stop(n+sure+.05)}
+function muzikCal(){try{if(!audio||audio.state!=="running")return;
+ if(!mz||mz.context!==audio){mz=audio.createGain();mz.gain.value=0;mz.connect(audio.destination);mzSira=0}
+ const cal=muzikAcik&&C?.phase==="city"&&!durdu&&!document.hidden,now=audio.currentTime;
+ mz.gain.setTargetAtTime(cal?1:0,now,cal?.6:.08);if(!cal)return;
+ if(mzSira<now)mzSira=now+.1;
+ while(mzSira<now+.6){const A=AKOR[Math.floor(mzAdim/8)%4],v=mzAdim%8;
+  if(v===0){for(const f of A.slice(0,3))nota(f,mzSira,4.6,.022,"sine",1.2);nota(A[0]/2,mzSira,4.2,.035,"sine",.5)}
+  if(v%2===0||Math.random()<.3)nota(A[[0,2,1,3,2,1,3,0][v]]*2,mzSira,1.1,.028,"triangle",.02);
+  mzSira+=.5;mzAdim++}}catch{}}
+setInterval(muzikCal,200);
+function muzikDegis(){muzikAcik=!muzikAcik;try{localStorage.setItem("bakkal-muzik",muzikAcik?"1":"0")}catch{}muzikCal()}
 // telefon sesi ancak dokunuşla açar; arka plandan dönünce de yeniden başlatır
 function wake(){try{
  if(navigator.audioSession)navigator.audioSession.type="playback";
@@ -371,7 +388,7 @@ let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000)
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="3.3";
+const SURUM="3.4";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -651,7 +668,7 @@ function gunRiski(){let net=0;const satir=[];
 function raporKart(){const q=S.rapor;S.rapor=null;card={t:q.t,lines:q.lines,btns:[{t:"Tamam",fn:()=>{}}]};beep(q.t.startsWith("EKO")?120:520,.4)}
 function sehirKontrol(){const id=Object.keys(SEHIRLER).find(id=>!sehirAcik(id)&&sermaye()>=SEHIRLER[id].sart);if(!id)return false;(S.sehirAcik??={})[id]=true;save();beep(990,.5);
  card={t:`${SEHIRLER[id].ad} açıldı!`,lines:["Yeni şehir, büyük para.","Ama yatırımlar zarar da edebilir."],btns:[{t:"Git bak",fn:()=>bolgeGit(sehirMerkez(id))},{t:"Sonra",fn:()=>{}}]};return true}
-const HBTN={a:290,b:128,w:62,h:30};
+const HBTN={a:290,b:128,w:62,h:30},MBTN={a:290,b:164,w:62,h:28};
 const sehirMerkez=id=>{const a=SEHIRLER[id].alan;return[(a[0]+a[1])/2,(a[2]+a[3])/2]};
 const bolgeAl=(gx,gy)=>Object.keys(SEHIRLER).find(id=>{const a=SEHIRLER[id].alan;return gx>=a[0]&&gx<=a[1]&&gy>=a[2]&&gy<=a[3]});
 function kamSinir(){cam.x=clamp(cam.x,-850,1800);cam.y=clamp(cam.y,-330,1000)}
@@ -995,6 +1012,7 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
   for(const q of S.trips||[]){const k=1-q.left/q.sure,i=S.trips.indexOf(q),p=iso(3+(i%2?.15:-.15),3+Math.sin(k*Math.PI)*5*(i%2?1:-.7));isik(p.a,p.b-6,20,"255,240,190")}
   x.restore()}}}
  {const q=risk().d;if(q){rr(RBTN.a,RBTN.b,RBTN.w,RBTN.h,q===2?"#b3261e":"#8a6a2e",8);tx(q===2?"Risk: Yüksek":"Risk: Orta",RBTN.a+RBTN.w/2,RBTN.b+15,11,"#fff")}}
+ rr(MBTN.a,MBTN.b,MBTN.w,MBTN.h,"#1a222bee",8);tx(muzikAcik?"♪ Açık":"♪ Kapalı",MBTN.a+MBTN.w/2,MBTN.b+14,11,muzikAcik?"#e0bd75":"#8f9ba7");
  rr(HBTN.a,HBTN.b,HBTN.w,HBTN.h,"#8a6427",8);tx("Harita",HBTN.a+HBTN.w/2,HBTN.b+15,12,"#fff");if(S.kriz>0){rr(130,164,100,22,"#b3261e",8);tx(`KRİZ · ${S.kriz} gün`,180,175,11,"#fff")}
  {const m=siradaki();if(m){rr(SBTN.a,SBTN.b,SBTN.w,SBTN.h,"#1a222bee",8);fit(yapiAcik(m)?`Sırada: ${m.ad} · kur`:`Sırada: ${m.ad} · ${sartDurum(m)}`,SBTN.a+SBTN.w/2,SBTN.b+15,SBTN.w-10,10,"#e0bd75")}}
  rr(6,6,348,74,"#1a222bf2",8);fit(S.name||"",170,21,190,16,"#fff");tx(`${unvan().toUpperCase()} · ${label(S.day).toUpperCase()} · v${SURUM}`,150,37,9,"#8f9ba7");rr(PEN.a,PEN.b,PEN.w,20,"#24705a",6);tx("Panel",PEN.a+29,PEN.b+10,11,"#fff");
@@ -1020,6 +1038,7 @@ function cityTap(p){
  if(inr(p,HELP)){elemanKart();return}
  if(inr(p,PEN)){openPanel();return}
  if(inr(p,HBTN)){haritaKart();return}
+ if(inr(p,MBTN)){muzikDegis();return}
  if(siradaki()&&inr(p,SBTN)){const m=siradaki();yapiGoster(m);yapiKart(m);return}
  if(risk().d&&inr(p,RBTN)){riskKart();return}
  if(p.y<108||p.y>570)return;
