@@ -370,6 +370,8 @@ let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000)
 /* ---------- şehir: arsalar, işletmeler, eleman, nakliye seferleri, iflas ---------- */
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
+const SURUM="2.0";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -683,7 +685,7 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
   for(const o of things()){if(o.lot||o.id==="bos"||o.id==="park")continue;const c=iso(o.gx,o.gy);isik(c.a-9,c.b-8,13,"255,200,110");isik(c.a+11,c.b-12,13,"255,200,110");if(o.me||o.id==="mine"||o.id==="rakip")isik(c.a,c.b+4,30,"255,180,90")}
   for(const q of S.trips||[]){const k=1-q.left/q.sure,i=S.trips.indexOf(q),p=iso(3+(i%2?.15:-.15),3+Math.sin(k*Math.PI)*5*(i%2?1:-.7));isik(p.a,p.b-6,20,"255,240,190")}
   x.restore()}}
- rr(6,6,348,74,"#1a222bf2",8);fit(S.name||"",170,21,190,16,"#fff");tx(`${unvan().toUpperCase()} · ${label(S.day).toUpperCase()}`,150,37,9,"#8f9ba7");rr(PEN.a,PEN.b,PEN.w,20,"#24705a",6);tx("Panel",PEN.a+29,PEN.b+10,11,"#fff");
+ rr(6,6,348,74,"#1a222bf2",8);fit(S.name||"",170,21,190,16,"#fff");tx(`${unvan().toUpperCase()} · ${label(S.day).toUpperCase()} · v${SURUM}`,150,37,9,"#8f9ba7");rr(PEN.a,PEN.b,PEN.w,20,"#24705a",6);tx("Panel",PEN.a+29,PEN.b+10,11,"#fff");
  fit(`Saat ${saatYazi(anlik())}  ·  Kasa ${tl(S.money||0)}  ·  İtibar ${S.rep}${S.debt?"  ·  Borç "+S.debt:""}`,180,52,336,12,S.money<0?"#ff8a7a":"#e0bd75");
  rr(16,62,328,12,"#3d5f86",5);rr(16,62,Math.max(30,328*sh/100),12,"#9c4239",5);tx(`Senin payın %${sh}`,22,68,8,"#fff","left");tx(`${activeRivals().length} rakip %${100-sh}`,338,68,8,"#fff","right");
  if(S.news){rr(12,85,336,20,"#1a222bee",8);fit(S.news,180,95,318,11,"#f0a097")}
