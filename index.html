@@ -460,6 +460,16 @@ function rakipKart(ad){const d=DEGER[ad],red=S.ret[ad]===S.day;
   else{S.ret[ad]=S.day;beep(150,.3);card={t:"Teklif reddedildi",lines:[`${ad} "satılık değil" dedi.`,"Yarın tekrar deneyebilirsin."],btns:[{t:"Tamam",fn:()=>{}}]}}
   return"yeni-kart"}});
  card={t:ad,lines:["Rakibine satın alma teklifi yap.",`Alırsan günlük ${tl(d*.02)} kazanç.`,`Mahallenin payı şu an sende %${share()}.`],btns:[teklif("Düşük teklif",d*.7,.08),teklif("Değerinde teklif",d,.4),teklif("Yüksek teklif",d*1.5,.9),close]}}
+/* bir işletmenin ortalama günlük kârı: satış - mal - kira - yetkili maaşı */
+const tahminKar=p=>{const g=TIP[p.t].g;if(!g)return(TIP[p.t].gelir||0)*p.lv-kiraOf(p)-(p.eleman?KADRO.tezgahtar.maas:0);
+ const satis=KAT*(g[0]+g[1])/2*p.lv*(1+.1*(p.lv-1))*clamp(share()/50,.6,1.4)*(S.crew?.mudur?1.15:1)*(p.eleman?1.25:1)*(S.crew?.genel?1.1:1);
+ return Math.round(satis-gunMal(p)-kiraOf(p)-(p.eleman?KADRO.tezgahtar.maas:0))};
+function karBolumu(){const sat=(a,v)=>`<div class="sat ${v<0?"eksi":""}"><span>${a}</span><b>${para(Math.round(v))}</b></div>`;
+ const L=Object.values(S.plots).map(p=>[`${TIP[p.t].ad}${p.lv>1?(p.t==="ev"?` (${p.lv} kat)`:` ${p.lv}`):""}${malli(p)&&!stokGun(p)&&!p.eleman?" · mal yok!":""}`,tahminKar(p)]);
+ if(evGeliri())L.push([`Mahalle evleri × ${Object.keys(S.evler).length}`,evGeliri()]);
+ for(const a in S.alinan)L.push([a,DEGER[a]*.02]);
+ const top=L.reduce((t,q)=>t+q[1],0);
+ return `<h3>Diğer işlerin günlük kârı (tahmini)</h3>`+(L.length?L.map(q=>sat(q[0],q[1])).join("")+sat("<b>Toplam</b>",top)+(S.last?sat("Son gün gerçekleşen",S.last.biz):""):`<p>Henüz başka işin yok.</p>`)}
 const bizNet=()=>Object.values(S.plots||{}).reduce((t,p)=>{const g=TIP[p.t].g;let c=0;if(g&&stokGun(p)>0){p.stok=stokGun(p)-1;c=Math.round(KAT*(g[0]+Math.random()*(g[1]-g[0]))*p.lv*(1+.1*(p.lv-1))*clamp(share()/50,.6,1.4)*(S.crew?.mudur?1.15:1)*(p.eleman?1.25:1)*(S.crew?.genel?1.1:1))}return t+c+(TIP[p.t].gelir||0)*p.lv-kiraOf(p)},0)+evGeliri()+rakipGeliri();
 /* iflas: kasa üç tur eksideyse ya da çok battıysa */
 function kontrol(){if(S.money<0){S.red=(S.red||0)+1;S.news=`Kasa ekside! ${Math.max(0,3-S.red)} gün içinde toparlamazsan iflas.`}else S.red=0;
@@ -751,7 +761,7 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
  let h="";
  if(PNL==="finans"){const L=S.last;h+=`<div class="ana"><small>Sermayen</small><strong>${para(sermaye())}</strong></div>`+
    sat("Kasa",para(S.money),S.money<0?"eksi":"")+sat("Raftaki mal",para(stokDegeri()))+sat("Araçlar",para(aracDegeri()))+sat("Binalar ve arsalar",para(binaDegeri()))+sat("Veresiye alacağı",para(alacak()))+sat("Borç","-"+para(S.debt),S.debt?"eksi":"")+
-   `<h3>Her gün sabit gider</h3>`+sat("Dükkân kirası ve fatura",para(rent()))+sat("Maaşlar",para(maaslar()))+sat("Araç bakımı ve kirası",para(bakim()))+sat("Diğer binaların kirası",para(Object.values(S.plots).reduce((t,p)=>t+kiraOf(p),0)))+
+   karBolumu()+`<h3>Her gün sabit gider</h3>`+sat("Dükkân kirası ve fatura",para(rent()))+sat("Maaşlar",para(maaslar()))+sat("Araç bakımı ve kirası",para(bakim()))+sat("Diğer binaların kirası",para(Object.values(S.plots).reduce((t,p)=>t+kiraOf(p),0)))+
    (L?`<h3>Son gün</h3>`+sat("Dükkân satışı",para(L.sales))+sat("Toptancıya ödenen","-"+para(L.mal))+sat("Diğer işler (kirası düşülmüş)",para(L.biz),L.biz<0?"eksi":"")+sat("Kasaya kalan",para(L.net),L.net<0?"eksi":"arti"):"")+
    `<h3>Arsa ve binaların</h3>`+sat(`${S.name} (${S.up.market?"market":"bakkal"})`,"kirada · "+para(rent()))+(Object.values(S.plots).map(p=>sat(`${TIP[p.t].ad} · ${p.t==="ev"?p.lv+" kat":"seviye "+p.lv}${p.eleman?" · yetkilisi var":""}${malli(p)?` · ${stokGun(p)} günlük mal`:""}`,p.t==="ev"?"senin · gelir "+para(TIP.ev.gelir*p.lv):p.own?"tapulu":"kirada · "+para(kiraOf(p)))).join("")||`<p>Başka binan yok. Haritada boş arsaya dokun.</p>`)+(evGeliri()?sat(`Mahalle evi × ${Object.keys(S.evler).length}`,"senin · gelir "+para(evGeliri())):"")+Object.keys(S.alinan).map(a=>sat(a,"satın aldın · gelir "+para(DEGER[a]*.02))).join("")}
  else if(PNL==="fiyat"){h+=`<p>Satış fiyatını yaz. Alıştan uzaklaşıp pahalılaştıkça müşteri almaz; ucuzlatırsan payın artar. Peynir ve zeytin kilo fiyatıdır.</p><div class="bas"><span>Ürün</span><span>Alış</span><span>Satış</span></div>`;
