@@ -302,15 +302,17 @@ function give(){const sum=C.hand.reduce((a,b)=>a+b,0),r=C.paid-C.total;
  if(sum>r){gain(r-sum);say(`${sum-r} TL fazla verdin, gitti!`);beep(160,.3,"sawtooth")}else{say("Teşekkürler.");beep(660);setTimeout(()=>beep(990,.15),90);if(C.mood>70&&!C.refund)gain(C.rush?25:10)}
  next()}
 function next(){if(C.collect)extra+=C.total;else daySales+=C.total;served++;if(!C.refund){if(!C.collect&&t-C.start<FAST){extra+=15;say("Hızlı servis primi: +15 TL");beep(1300,.15)}S.rep=Math.min(100,S.rep+2);if(S.rep>=85)gain(5)}leave()}
-function leave(ms=700){inDay++;C.phase="bye";const ben=C;setTimeout(()=>{if(C!==ben)return;if(Q.length){C=Q.shift();C.in=0;say("Sıradaki!")}else timeLeft<=0?evening():customer()},(S.rep<40?Math.max(ms,2200):ms)+(100-share())*8)}
+function leave(ms=700){inDay++;C.phase="bye";const ben=C;setTimeout(function gec(){if(durdu){setTimeout(gec,200);return}if(C!==ben)return;if(Q.length){C=Q.shift();C.in=0;say("Sıradaki!")}else timeLeft<=0?evening():customer()},(S.rep<40?Math.max(ms,2200):ms)+(100-share())*8)}
 function collect(){const bad=C.notes.find(n=>n.fake);C.notes=[];beep(500,.06);setTimeout(()=>beep(750,.08),70);if(bad){gain(-bad.v);beep(130,.4,"sawtooth")}
  if(C.paid==C.total){say(bad?"Sahte para aldın!":"Tam para, sağ ol!");next()}else{C.phase="change";say(bad?"Sahte para aldın! Üstü?":"Üstünü alayım.")}}
 /* dokunma */
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*640/r.height}};
 const near=(p,o,w,h)=>Math.abs(p.x-o.a)<w&&Math.abs(p.y-o.b)<h;
 cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e),ph=C.phase;
- if(ph=="city"||ph=="truck"){cityTap(p);return}
  if(ph=="name")return;
+ if(durdu){if(inr(p,DEVAM)){durdu=false;beep(600,.08)}return}
+ {const g=!card&&durTus();if(g&&inr(p,g)){durdu=true;drag=null;pour=false;pan=null;beep(400,.06);return}}
+ if(ph=="city"||ph=="truck"){cityTap(p);return}
  {const g=geriTus();if(g&&inr(p,g)){beep(400,.06);geri();return}}
  if(ph=="night"){const b=nightButtons().find(b=>inr(p,b));if(b){if(S.money>=b.price){S.money-=b.price;b.fn();save();beep(880,.2)}else beep(150,.2)}else if(inr(p,{a:50,b:576,w:260,h:48}))newDay();return}
  if(ph=="order"){if(broke()){if(inr(p,{a:70,b:320,w:220,h:44})){S={day:1,money:CAPITAL,debt:DEBT,up:{},book:[],name:S.name,rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;city()}return}
@@ -352,13 +354,19 @@ cv.onpointerup=e=>{const p=pos(e);pour=false;if(cut!=null){finishCut();return}
   else if(Math.hypot(p.x-d.from.x,p.y-d.from.y)<12)collect()}
  else if(d.bundle){if(inr(q,CUST)||inr(p,CUST))give();else if(Math.hypot(p.x-d.from.x,p.y-d.from.y)<10){C.hand.pop();beep(300,.04);say("Bir parayı kasaya geri koydun.")}}};
 cv.onpointercancel=()=>{drag=null;cut=null;pour=false;ink=null};
-let last;function loop(now){const d=Math.min(.05,(now-(last??now))/1000);last=now;t+=d;msgT-=d;workTick(d);C.in+=C.angry?(C.phase=="bye"&&msgT<1.2?-d*3:0):d*2;if(!["night","stock","order","city","name","truck"].includes(C.phase)){const was=timeLeft;timeLeft-=d;if(was>0&&timeLeft<=0){say("Kapanış vakti, son müşteri!");beep(400,.3)}}
+/* durdurma: süre, müşteri, nakliye ve dükkân saati bekler */
+let durdu=false;
+const durTus=()=>["city","truck"].includes(C.phase)?{a:12,b:12,w:52,h:21}:!["night","stock","order","name"].includes(C.phase)?{a:6,b:108,w:42,h:28}:null;
+const DEVAM={a:90,b:330,w:180,h:52};
+function durCiz(){if(durdu){x.fillStyle="#0b0f15d9";x.fillRect(0,0,360,640);tx("Oyun durdu",180,286,24,"#ffe9bd");rr(DEVAM.a,DEVAM.b,DEVAM.w,DEVAM.h,"#24705a",12);tx("Devam et",180,DEVAM.b+DEVAM.h/2,17,"#fff");return}
+ const g=!card&&durTus();if(!g)return;rr(g.a,g.b,g.w,g.h,"#000b",7);tx(g.w>44?"Durdur":"Dur",g.a+g.w/2,g.b+g.h/2,11,"#fff")}
+let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=now;t+=d;msgT-=d;workTick(d);C.in+=C.angry?(C.phase=="bye"&&msgT<1.2?-d*3:0):d*2;if(!["night","stock","order","city","name","truck"].includes(C.phase)){const was=timeLeft;timeLeft-=d;if(was>0&&timeLeft<=0){say("Kapanış vakti, son müşteri!");beep(400,.3)}}
  if(!["bye","night","stock","order","city","name","truck"].includes(C.phase))C.mood=Math.max(5,C.mood-d*(C.rush?4:served?1:.4));
  if(pour&&C.phase=="cheese")C.weighed=Math.min(900,C.weighed+d*170);
  // çırak okutulan ürünü hemen ve kırmadan poşete dizer
  if(S.up.cirak&&C.phase=="scan"){const it=C.items.find(i=>i.scan&&!i.bag&&i!==drag?.it);if(it)pack(it)}
  if(!["night","stock","order","city","name","truck"].includes(C.phase))crowd(d);
- draw();requestAnimationFrame(loop)}
+ draw();durCiz();requestAnimationFrame(loop)}
 /* ---------- şehir: arsalar, işletmeler, eleman, nakliye seferleri, iflas ---------- */
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -630,7 +638,7 @@ function drawCity(){const now=performance.now()/1000,sh=share();cam??={x:180,y:2
   for(const o of things()){if(o.lot||o.id==="bos"||o.id==="park")continue;const c=iso(o.gx,o.gy);isik(c.a-9,c.b-8,13,"255,200,110");isik(c.a+11,c.b-12,13,"255,200,110");if(o.me||o.id==="mine"||o.id==="rakip")isik(c.a,c.b+4,30,"255,180,90")}
   for(const q of S.trips||[]){const k=1-q.left/q.sure,i=S.trips.indexOf(q),p=iso(3+(i%2?.15:-.15),3+Math.sin(k*Math.PI)*5*(i%2?1:-.7));isik(p.a,p.b-6,20,"255,240,190")}
   x.restore()}}
- rr(6,6,348,74,"#1a222bf2",8);fit(S.name||"",150,21,250,16,"#fff");tx(`${unvan().toUpperCase()} · ${label(S.day).toUpperCase()}`,150,37,9,"#8f9ba7");rr(PEN.a,PEN.b,PEN.w,20,"#24705a",6);tx("Panel",PEN.a+29,PEN.b+10,11,"#fff");
+ rr(6,6,348,74,"#1a222bf2",8);fit(S.name||"",170,21,190,16,"#fff");tx(`${unvan().toUpperCase()} · ${label(S.day).toUpperCase()}`,150,37,9,"#8f9ba7");rr(PEN.a,PEN.b,PEN.w,20,"#24705a",6);tx("Panel",PEN.a+29,PEN.b+10,11,"#fff");
  fit(`Saat ${saatYazi(anlik())}  ·  Kasa ${tl(S.money||0)}  ·  İtibar ${S.rep}${S.debt?"  ·  Borç "+S.debt:""}`,180,52,336,12,S.money<0?"#ff8a7a":"#e0bd75");
  rr(16,62,328,12,"#3d5f86",5);rr(16,62,Math.max(30,328*sh/100),12,"#9c4239",5);tx(`Senin payın %${sh}`,22,68,8,"#fff","left");tx(`${activeRivals().length} rakip %${100-sh}`,338,68,8,"#fff","right");
  if(S.news){rr(12,85,336,20,"#1a222bee",8);fit(S.news,180,95,318,11,"#f0a097")}
