@@ -41,7 +41,7 @@
 #pn .urun small{display:block;color:#62c996;font-size:11px}
 #pn .urun em{font-style:normal;color:#a3afbb}
 #pn input{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:6px;border:1px solid #4a5663;background:#1a222b;color:#fff;text-align:right}
-#pn button.tam{width:100%;margin-top:14px}</style>
+#pn button.tam{width:100%;margin-top:14px}#pn button.kirmizi{background:#a23b32;color:#fff}</style>
 </head>
 <body>
 <canvas id="c" aria-label="Bakkal tezgâhı oyunu"></canvas>
@@ -388,7 +388,7 @@ let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000)
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="3.4";
+const SURUM="3.5";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -1105,6 +1105,9 @@ const alacak=()=>(S.book||[]).reduce((t,b)=>t+b.amt,0);
 const sermaye=()=>S.money+stokDegeri()+aracDegeri()+binaDegeri()+alacak()-S.debt-krediBorc();
 function openPanel(tab="finans"){sync();PNL=tab;document.getElementById("pn").style.display="flex";panelCiz()}
 function panelKapa(){PNL=null;document.getElementById("pn").style.display="none";save()}
+/* her şeyi silip baştan: isim kalır */
+function sifirla(){S={name:S.name,day:1,money:CAPITAL,debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
+function sifirlaSor(){panelKapa();card={t:"Baştan başla?",lines:["Paran, binaların, her şey silinir.","Geri alınamaz."],btns:[{t:"Vazgeç",fn:()=>{}},{c:"#a23b32",t:"Evet, sıfırdan başla",fn:()=>{sifirla();return"yeni"}}]}}
 function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<div class="sat ${c}"><span>${a}</span><b>${b}</b></div>`,dug=(a,v,t,ok=true,cls="")=>`<button type="button" class="${cls}" data-a="${a}" data-v="${v}"${ok?"":" disabled"}>${t}</button>`;
  document.querySelectorAll("#pn nav button").forEach(b=>b.classList.toggle("sec",b.dataset.v===PNL));
  let h="";
@@ -1130,9 +1133,11 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
  else{h+=sat("Park yeri",`${aracSayisi()} / ${park()}`)+`<p>Her nakliye garajı seviyesi 2 park yeri açar. Aynı anda birden fazla sefer için şoför gerekir.</p>`;
    for(const a in ARAC){const A=ARAC[a],n=S.fleet[a]||0,sart=aracSayisi()>=park()?`Park yeri dolu (${park()}): garaj aç ya da bir aracı bırak`:S.money<A.kira?`Kiralamak için ${para(A.kira)} lazım, kasanda ${para(S.money)}`:S.money<A.al?"Satın almaya paran yetmiyor, kiralayabilirsin":"";
     h+=`<div class="kart"><div><b>${A.ad}</b> ${n?`<i>${n} senin</i>`:""} ${S.kiralik[a]?`<i>${S.kiralik[a]} kirada</i>`:""}<small>${A.is}<br>Satın al ${para(A.al)} · günlük bakım ${para(A.bakim)}<br>Kirala: günlük ${para(A.kira)}</small>${sart?`<small class="eksi">${sart}</small>`:""}</div><div>${dug("arac",a,"Satın al",aracSayisi()<park()&&S.money>=A.al)}${dug("kirala",a,"Kirala",aracSayisi()<park()&&S.money>=A.kira,"gri")}${S.kiralik[a]&&filo(a)>yoldaki(a)&&S.kiraGun?.[a]!==S.day?dug("birak",a,"Kirayı bitir",true,"gri"):""}${n&&filo(a)>yoldaki(a)?dug("sat",a,"Sat "+para(A.al*.6),true,"gri"):""}</div></div>`}}
+ if(PNL==="finans")h+=`<h3>Oyun</h3>`+dug("bastan",0,"Sıfırdan başla",true,"tam kirmizi");
  el_.innerHTML=h}
 document.getElementById("pn").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const{a,v}=b.dataset;
  if(a==="kapat"){panelKapa();return}
+ if(a==="bastan"){sifirlaSor();return}
  if(a==="sekme"){PNL=v;document.getElementById("pnic").scrollTop=0}
  else if(a==="sifir")S.price={};
  else if(a==="vade")KVADE=+v;
