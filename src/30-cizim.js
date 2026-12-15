@@ -206,7 +206,7 @@ function cityTap(p){
  else if(inr(p,HBTN))akt=()=>haritaKart();
  else if(inr(p,MBTN))akt=()=>muzikDegis();
  else if(inr(p,ROTB))akt=()=>donder(1);
- else if(inr(p,ISIM))akt=()=>{if(S.yapi?.merkez&&S.merkezG){bolgeGit(S.merkezG);S.news="Holding Merkezi"}else{bolgeGit([2,2]);S.news="Holding merkezin yok: dükkânına gittin"}};
+ else if(inr(p,ISIM))akt=()=>{if(S.yapi?.merkez&&S.merkezG){bolgeGit(S.merkezG);S.news="Holding Merkezi"}else yapiKart(YAPILAR.find(q=>q.id==="merkez"))};
  else if(siradaki()&&inr(p,SBTN))akt=()=>{const m=siradaki();yapiGoster(m);yapiKart(m)};
  else if(risk().d&&inr(p,RBTN))akt=()=>riskKart();
  if(!akt&&(p.y<84||p.y>572))return;

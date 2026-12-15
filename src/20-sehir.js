@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.7";
+const SURUM="5.9";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -392,8 +392,15 @@ const sartYazi=m=>m.bina&&m.sermaye?`${m.bina} bina ve ${tl(m.sermaye)} sermaye 
 function yapiGoster(m){bolgeGit(m.g)}
 function yapiKontrol(){const m=YAPILAR.find(m=>!yapiAcik(m)&&sartSaglandi(m));if(!m)return false;(S.yapiAcik??={})[m.id]=true;save();beep(880,.3);
  card={t:`${m.ad} açıldı!`,lines:[`Kurulumu ${tl(m.f)}.`,`Her gün ${tl(m.gelir)} kazandırır.`],btns:[{t:"Göster",fn:()=>yapiGoster(m)},{t:"Sonra",fn:()=>{}}]};return true}
+function merkezYeri(){const b=bosArsa();if(b.length){b.sort((p,q)=>Math.hypot(ARSALAR[p][0]-2,ARSALAR[p][1]-2)-Math.hypot(ARSALAR[q][0]-2,ARSALAR[q][1]-2));return{k:b[0],g:ARSALAR[b[0]].slice()}}
+ for(let r=1;r<=14;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const gx=2+dx,gy=2+dy;if(gx<-16||gx>7||gy<-15||gy>22||road(gx,gy)||sea(gx,gy)||bolgeAl(gx,gy)||DOLU.has(gx+","+gy))continue;return{k:null,g:[gx,gy]}}
+ return null}
+function merkezKurKart(){const m=YAPILAR.find(q=>q.id==="merkez"),y=merkezYeri();
+ if(!y){card={t:m.ad,lines:["Yakında boş yer bulamadım.","Bir binanı yıkıp yerini açabilirsin."],btns:[close]};return}
+ const f=m.f+(y.k?0:ARAZI);
+ card={t:m.ad,lines:["Dev kule için uygun yer buldum.",y.k?"Boş bir arsan var, tapu hazır.":`Boş arazi alınır: ${tl(ARAZI)} + kule ${tl(m.f)}.`,"İstersen önce yeri gör."],btns:[{c:"#2b6f9c",t:`Buraya kur · ${tl(f)}`,sub:need(f)||"Dev kule yükselir",ok:S.money>=f,fn:()=>{S.money-=m.f;let k=y.k;if(!k){S.money-=ARAZI;k=araziAl(y.g[0],y.g[1])}(S.yapi??={}).merkez=true;S.merkezG=ARSALAR[k].slice();bolgeGit(S.merkezG);S.news="Holding Merkezi yükseliyor!";beep(990,.4)}},{t:"Yeri göster",fn:()=>{bolgeGit(y.g);S.news="Kulenin kurulacağı yer"}},close]}}
 const merkezDugme=k=>{const m=YAPILAR.find(q=>q.id==="merkez");return{c:"#2b6f9c",t:`Holding Merkezi kur · ${tl(m.f)}`,sub:need(m.f)||"Dev kule burada yükselir",ok:S.money>=m.f,fn:()=>{S.money-=m.f;(S.yapi??={}).merkez=true;S.merkezG=ARSALAR[k].slice();S.news="Holding Merkezi yükseliyor!";beep(990,.4)}}};
-function yapiKart(m){if(m.id==="merkez"&&yapiAcik(m)&&!yapiVar(m)){card={t:m.ad,lines:["Kulenin yerini sen seç.","Haritada istediğin boş arsaya dokun, 'Holding Merkezi kur' de.",`Kurulum ${tl(m.f)}.`],btns:[close]};return}
+function yapiKart(m){if(m.id==="merkez"&&yapiAcik(m)&&!yapiVar(m)){merkezKurKart();return}
  if(yapiVar(m)&&m.id==="merkez"){const L=S.merkezLv||1,c=[0,3000000,8000000][L];card={t:`${S.name} Holding · merkez`,lines:[`Her gün ${tl(m.gelir+100000*(L-1))} kazandırıyor.`,L<3?["Meydan ve çeşme yapılabilir.","Park, heliport ve anıt yapılabilir."][L-1]:"Merkez tamamlandı."],btns:[...(L<3?[{c:"#8a6427",t:`${["Meydanı yap","Çevreyi tamamla"][L-1]} · ${tl(c)}`,sub:need(c)||"Gelir artar, merkez güzelleşir",ok:S.money>=c,fn:()=>{S.money-=c;S.merkezLv=L+1;S.news="Holding merkezi güzelleşti!";beep(990,.3)}}]:[]),close]};return}
  if(yapiVar(m)&&m.id==="stadyum"){stadKart();return}
  if(yapiVar(m)){card={t:m.ad,lines:[`Her gün ${tl(m.gelir)} kazandırıyor.`],btns:[close]};return}
@@ -519,7 +526,7 @@ function drawCard(){x.fillStyle="#000a";x.fillRect(0,0,360,640);const{h,top}=car
  card.btns.forEach((q,i)=>{const b=B(i),ok=q.ok!==false;rr(b.a,b.b,b.w,b.h,!ok?"#3a424d":q===close?"#465160":q.c||"#24705a",8);fit(q.t,b.a+b.w/2,b.b+(q.sub?16:24),b.w-12,13,ok?"#fff":"#8f9ba7");if(q.sub)fit(q.sub,b.a+b.w/2,b.b+34,b.w-10,10,ok?"#d5e6de":"#8f9ba7")})}
 function arsaKart(k){const tips=Object.keys(TIP).filter(t=>(t!=="liman"||KIYI.includes(k))&&(t!=="depo"||!S.depo));
  if(S.taken[k]){const demir=S.taken[k]==="d",f=devirBedeli();card={t:demir?BOSS:S.taken[k]==="r"?"Rakipte":S.taken[k],lines:[demir?"Bu bina Demir Holding'in.":"Bu arsayı "+(S.taken[k]==="r"?"rakip":S.taken[k])+" tutuyor."],btns:[{t:`Devir al · ${tl(f)}`,sub:need(f)||"Arsa boşalır",ok:S.money>=f,fn:()=>{S.money-=f;delete S.taken[k]}},close]};return}
- const av=avmAlani(k);const oz=ozelMi(k),iade=ARAZI*.6;card={t:oz?"Senin arsan":"Boş arsa",iki:true,lines:[oz?"Tapulu arsa: kira yok. Ne kuracaksın?":av?"Buraya ne açacaksın? Bu 4 arsaya AVM de olur.":"Buraya ne açacaksın?"],btns:[...(S.yapiAcik?.merkez&&!S.yapi?.merkez?[merkezDugme(k)]:[]),...(av?[{c:"#8a6427",t:"Dev AVM",sub:`4 arsa · ${tl(avmBedel())}`,fn:()=>{avmKurKart(av);return"yeni-kart"}}]:[]),...tips.map(t=>{const T=TIP[t];return{t:T.ad,sub:t==="ev"?`${tl(T.kur)} · gelir ${tl(T.gelir)}`:oz?`${tl(T.kur)} · kira yok`:`${tl(T.kur)} · kira ${tl(T.kira)}`,fn:()=>{kurKart(k,t);return"yeni-kart"}}}),...(oz?[{c:"#a23b32",t:"Arsayı sat",sub:`+${tl(iade)}`,fn:()=>{S.money+=iade;delete S.ozel[k];delete ARSALAR[k]}}]:[]),close]}}
+ const av=avmAlani(k);const oz=ozelMi(k),iade=ARAZI*.6;card={t:oz?"Senin arsan":"Boş arsa",iki:true,lines:[oz?"Tapulu arsa: kira yok. Ne kuracaksın?":av?"Buraya ne açacaksın? Bu 4 arsaya AVM de olur.":"Buraya ne açacaksın?"],btns:[...(S.yapi?.merkez?[]:S.yapiAcik?.merkez?[merkezDugme(k)]:[(m=>({c:"#3d4a57",t:"Holding Merkezi · kilitli",sub:sartDurum(m),ok:false,fn:()=>{}}))(YAPILAR.find(q=>q.id==="merkez"))]),...(av?[{c:"#8a6427",t:"Dev AVM",sub:`4 arsa · ${tl(avmBedel())}`,fn:()=>{avmKurKart(av);return"yeni-kart"}}]:[]),...tips.map(t=>{const T=TIP[t];return{t:T.ad,sub:t==="ev"?`${tl(T.kur)} · gelir ${tl(T.gelir)}`:oz?`${tl(T.kur)} · kira yok`:`${tl(T.kur)} · kira ${tl(T.kira)}`,fn:()=>{kurKart(k,t);return"yeni-kart"}}}),...(oz?[{c:"#a23b32",t:"Arsayı sat",sub:`+${tl(iade)}`,fn:()=>{S.money+=iade;delete S.ozel[k];delete ARSALAR[k]}}]:[]),close]}}
 function kurKart(k,t){const T=TIP[t],al=T.kur+ARSA,kur=own=>()=>{S.money-=own?al:T.kur;S.plots[k]={t,lv:1,own};S.depo=isletme("depo").length?1:0;S.news=`${T.ad} açıldı.`;birlesti(k)};
  if(t==="ev"){card={t:"Ev",lines:[T.info,`Kira geliri: her gün ${tl(T.gelir)}.`],btns:[{t:`Satın al · ${T.kur.toLocaleString("tr-TR")} TL`,sub:need(T.kur)||"Tapu senin olur",ok:S.money>=T.kur,fn:()=>{S.money-=T.kur;S.plots[k]={t,lv:1,own:true};S.news="Ev senin, kiracı yerleşti.";birlesti(k)}},close]};return}
  if(ozelMi(k)){card={t:T.ad,lines:[T.info,"Arsa senin, kira yok."],btns:[{t:`Kur · ${tl(T.kur)}`,sub:need(T.kur)||"Tapulu bina olur",ok:S.money>=T.kur,fn:()=>{S.money-=T.kur;S.plots[k]={t,lv:1,own:true};S.depo=isletme("depo").length?1:0;S.news=`${T.ad} açıldı.`;birlesti(k)}},close]};return}
