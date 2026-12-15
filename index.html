@@ -421,7 +421,7 @@ function loop_(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=no
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="4.7";
+const SURUM="4.8";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -1066,8 +1066,8 @@ function gemiCiz(a,b,tip){const k={silep:.75,konteyner:1,dev:1.25,mega:1.5}[tip]
 function limanCiz(a,b){diamond(a,b,150,78,"#8f8b82");diamond(a,b-4,142,72,"#a9a59b");
  box(a-30,b-4,30,16,18,"#86705c","#96a0a6");for(const[u,v,c]of[[4,-18,"#9a4a3e"],[24,-9,"#3e688c"],[6,2,"#b08a36"],[-14,14,"#56775a"],[30,6,"#9a4a3e"]])box(a+u,b+v,18,10,9,c,shade(c,1.15));
  for(const u of[22,46]){cizgi(a+u,b+14,a+u,b-44,"#c8922c",3);cizgi(a+u-10,b+14,a+u,b-10,"#c8922c",1.5);cizgi(a+u-18,b-44,a+u+30,b-44,"#e3aa40",3.5);cizgi(a+u+22,b-44,a+u+22,b-20,"#333",.8);box(a+u+22,b-14,14,8,7,"#3e688c","#5d8ab0")}}
-const RIHTIM=[[9.4,5],[9.4,7.2],[10.2,3.8],[10.2,8.4],[11,6]];
-function gemiler(){return(S.port?.gemi||[]).map((g,i)=>{const k=g.yol?1-g.yol.left/g.yol.sure:0,[gx,gy]=RIHTIM[i],uz=g.yol?Math.sin(k*Math.PI)*5:0;return{g,gx:gx+uz,gy:gy+uz*.15*(i%2?1:-1)}})}
+const RIHTIM=[[9.4,5],[9.4,7.2],[10.2,3.8],[10.2,8.4],[11,6]];for(let i=5;i<24;i++){const j=i-5;RIHTIM.push([11.8+(j%3)*.8,3.4+Math.floor(j/3)*.95])}
+function gemiler(){return(S.port?.gemi||[]).map((g,i)=>{const k=g.yol?1-g.yol.left/g.yol.sure:0,[gx,gy]=RIHTIM[i]||RIHTIM[i%RIHTIM.length],uz=g.yol?Math.sin(k*Math.PI)*5:0;return{g,gx:gx+uz,gy:gy+uz*.15*(i%2?1:-1)}})}
 /* birleşik binanın bir parçası: karoyu tam doldurur, komşusuyla bitişik görünür */
 function devBina(o){const z=o.z,w=84;return sprite(["dev",o.t,z,o.gx,o.gy].join(),w+40,z+w+30,w/2+20,z+w/2+8,()=>{const r=tohum(((o.gx+90)*131+(o.gy+90)*977)*7+5);
  if(z>64){kule(w,z,o.c,r,24,()=>vitrin(w,o.awn||"#9c4239"));return}
