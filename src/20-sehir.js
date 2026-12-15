@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.12";
+const SURUM="5.13";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -91,7 +91,12 @@ let adCB=null;
 function adSor(h,ilk,cb){adCB=cb;document.querySelector('#ad h1').textContent=h;document.querySelectorAll('#ad .oneri').forEach(b=>b.style.display='none');document.getElementById("adi").value=ilk||"";document.getElementById("adiptal").style.display="";document.getElementById("ad").style.display="flex"}
 document.getElementById("adok").onclick=()=>{const v=document.getElementById("adi").value.trim().slice(0,22);if(!v){document.getElementById("adi").focus();return}
  if(adCB){const f=adCB;adCB=null;document.getElementById("ad").style.display="none";f(v);save();beep(660,.15);return}
- S.name=v;document.getElementById("ad").style.display="none";save();city();beep(660,.15)};
+ S.name=v;document.getElementById("ad").style.display="none";save();beep(660,.15);kurulum()};
+const PATRON=[["Klasik takım elbise","Koyu takım, kırmızı kravat"],["Spor ceketli girişimci","Rahat, genç, hızlı"],["Esnaf önlüklü usta","Mahalleden yetişen patron"],["Kadın girişimci","Şık blazer, güçlü duruş"]];
+function kurulum(){
+ if(!S.sehirAd){const i=document.getElementById("adi");i.placeholder="Örn. Ankara, Kocaeli";const ok_=document.getElementById("adok");ok_.textContent="Şehri kur";adSor("Şehrinin adı ne?","",v=>{S.sehirAd=v;i.placeholder="Tabelaya yazılacak ad";ok_.textContent="Tabelayı as";kurulum()});document.getElementById("adiptal").style.display="none";return}
+ if(S.patron==null){C={phase:"city",mood:100,in:1};cam??={x:180,y:246};card={t:"Patronun kim?",lines:["Şehrin ve çalışanların seni böyle tanıyacak.","Sonra değiştirmesi zor, iyi seç."],btns:[...PATRON.map(([a,b],i)=>({t:a,sub:b,fn:()=>{S.patron=i;save();kurulum();return"yeni-kart"}}))]};return}
+ city();S.news=`${S.sehirAd} şehrine hoş geldin, patron!`}
 function fit(s,a,b,w,size,c){x.font=`bold ${size}px system-ui,sans-serif`;const m=x.measureText(s).width;tx(s,a,b,m>w?size*w/m:size,c)}
 /* izometrik çizim */
 const TW=84,TH=42,iso=(gx,gy)=>{const q=gor(gx,gy);return{a:(q[0]-q[1])*TW/2+cam.x,b:(q[0]+q[1])*TH/2+cam.y}};
@@ -418,7 +423,7 @@ function yapiKart(m){if(m.id==="merkez"&&yapiAcik(m)&&!yapiVar(m)){merkezKurKart
 /* ---------- stadyum, şehir takımı, maç günü ---------- */
 const STAD=[{k:8000,f:0},{k:15000,f:6000000},{k:28000,f:15000000},{k:45000,f:40000000},{k:70000,f:90000000}];
 const stadLv=()=>S.stadLv||1,stadKap=()=>STAD[stadLv()-1].k;
-const takim=()=>S.takim??={ad:`${S.name||"Şehir"} Spor`,guc:20,o:0,g:0,b:0,son:null};
+const takim=()=>S.takim??={ad:`${S.sehirAd||S.name||"Şehir"} Spor`,guc:20,o:0,g:0,b:0,son:null};
 const STADM=YAPILAR.find(q=>q.id==="stadyum"),CEVRE={kafe:60000,pastane:50000,kasap:40000,giyim:70000,firin:30000,manav:30000};
 function stadCevre(){let n=0,b=0;const g=STADM.g;for(const k in S.plots||{}){const p=S.plots[k],A=ARSALAR[k];if(!A||!CEVRE[p.t])continue;if(Math.hypot(A[0]-g[0],A[1]-g[1])<=4){n++;b+=CEVRE[p.t]*(p.lv||1)}}return{n,b:Math.round(b*Math.sqrt(stadKap()/8000))}}
 const biletFiyat=()=>120+takim().guc*3;
