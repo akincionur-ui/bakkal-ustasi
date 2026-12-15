@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.5";
+const SURUM="5.6";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -411,7 +411,7 @@ function stadKart(){const T=takim(),L=stadLv(),C=stadCevre(),nx=STAD[L];
  btns:[...(nx?[{c:"#8a6427",t:`Stadyumu genişlet · ${tl(nx.f)}`,sub:need(nx.f)||`${nx.k.toLocaleString("tr-TR")} kişilik, günlük gelir artar`,ok:S.money>=nx.f,fn:()=>{S.money-=nx.f;S.stadLv=L+1;S.news="Stadyum genişledi!";beep(990,.3);stadKart();return"yeni-kart"}}]:[]),
   ...(T.guc<100?(()=>{const c=500000+T.guc*50000;return[{c:"#2b6f9c",t:`Takıma yatırım · ${tl(c)}`,sub:need(c)||"Güç +5, maçı kazanma şansı artar",ok:S.money>=c,fn:()=>{S.money-=c;T.guc=Math.min(100,T.guc+5);S.news="Takıma yeni transferler geldi!";beep(880,.3);stadKart();return"yeni-kart"}}]})():[]),
   {t:"Takım adını değiştir",fn:()=>{adSor("Takımın adı ne?",T.ad,v=>{if(v)T.ad=v;save();stadKart()});return"yeni-kart"}},close]}}
-const SBTN={a:110,b:128,w:174,h:30};
+const SBTN={a:110,b:128,w:174,h:30};const ISIM={a:96,b:8,w:144,h:28};
 const siradaki=()=>YAPILAR.find(m=>!yapiVar(m));
 function ucak(a,b,k){el(a+4,b+22*k,24*k,6*k,"#0c120e40");poly([[a-30*k,b+4*k],[a+26*k,b-10*k],[a+32*k,b-6*k],[a-24*k,b+10*k]],"#eef1f4");poly([[a-4*k,b-2*k],[a-20*k,b-18*k],[a-12*k,b-19*k],[a+10*k,b-6*k]],"#c9d2da");poly([[a-4*k,b+3*k],[a+4*k,b+22*k],[a+12*k,b+20*k],[a+10*k,b-1*k]],"#dfe4e9");poly([[a-28*k,b+4*k],[a-33*k,b-10*k],[a-26*k,b-9*k],[a-20*k,b+2*k]],"#c0392b")}
 function yapiSprite(m){const MK=m.id==="merkez";return sprite("yapi"+m.id+(MK?S.merkezLv||1:m.id==="stadyum"?"L"+(S.stadLv||1):""),MK?380:260,MK?560:210,MK?190:130,MK?490:140,()=>{const r=tohum(517);
