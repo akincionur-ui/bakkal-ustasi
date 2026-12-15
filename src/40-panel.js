@@ -49,7 +49,7 @@ const aracDegeri=()=>Object.keys(ARAC).reduce((t,a)=>t+(S.fleet[a]||0)*ARAC[a].a
 const binaDegeri=()=>Object.values(S.plots).reduce((t,p)=>t+(p.t==="ev"?T_EV():TIP[p.t].kur*p.lv*.3+(p.own?ARSA:0)),0)+Object.values(S.evler||{}).reduce((t,f)=>t+f*.6,0)+Object.keys(S.alinan||{}).reduce((t,a)=>t+DEGER[a]*.7,0)+Object.values(S.avm||{}).reduce((t,m)=>t+(avmBedel()+AVM_KAT*(m.lv-1))*.7,0)+gemiDeger()+yatirimDeger()+yapiDeger()+araziDeger();
 const T_EV=()=>TIP.ev.kur*.85;
 const alacak=()=>(S.book||[]).reduce((t,b)=>t+b.amt,0);
-const sermaye=()=>S.money+stokDegeri()+aracDegeri()+binaDegeri()+alacak()-S.debt-krediBorc();
+const sermaye=()=>S.money+stokDegeri()+plotStokDegeri()+aracDegeri()+binaDegeri()+alacak()-S.debt-krediBorc();
 function openPanel(tab="finans"){sync();PNL=tab;document.getElementById("pn").style.display="flex";panelCiz()}
 function panelKapa(){PNL=null;document.getElementById("pn").style.display="none";save()}
 /* her şeyi silip baştan: isim kalır */
@@ -61,9 +61,9 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
  document.querySelectorAll("#pn nav button").forEach(b=>b.classList.toggle("sec",b.dataset.v===PNL));
  let h="";
  if(PNL==="finans"){const L=S.last;h+=`<div class="ana"><small>Sermayen</small><strong>${para(sermaye())}</strong></div>`+
-   sat("Kasa",para(S.money),S.money<0?"eksi":"")+sat("Raftaki mal",para(stokDegeri()))+sat("Araçlar",para(aracDegeri()))+sat("Binalar ve arsalar",para(binaDegeri()))+sat("Veresiye alacağı",para(alacak()))+sat("Borç","-"+para(S.debt),S.debt?"eksi":"")+sat("Kredi borcu","-"+para(krediBorc()),krediBorc()?"eksi":"")+
+   sat("Kasa",para(S.money),S.money<0?"eksi":"")+sat("Mal (tüm dükkânlar ve depo)",para(toplamStok()))+sat("Araçlar",para(aracDegeri()))+sat("Binalar ve arsalar",para(binaDegeri()))+sat("Veresiye alacağı",para(alacak()))+sat("Borç","-"+para(S.debt),S.debt?"eksi":"")+sat("Kredi borcu","-"+para(krediBorc()),krediBorc()?"eksi":"")+
    karBolumu()+`<h3>Her gün sabit gider</h3>`+sat("Dükkân kirası ve fatura",para(rent()))+sat("Maaşlar",para(maaslar()))+sat("Araç bakımı ve kirası",para(bakim()))+sat("Diğer binaların kirası",para(Object.values(S.plots).reduce((t,p)=>t+kiraOf(p),0)))+
-   defterBolumu(sat)+(L?`<h3>Son gün</h3>`+sat("Dükkân satışı",para(L.sales))+sat("Toptancıya ödenen","-"+para(L.mal))+sat("Diğer işler (kirası düşülmüş)",para(L.biz),L.biz<0?"eksi":"")+sat("Kasaya kalan",para(L.net),L.net<0?"eksi":"arti"):"")+
+   stokBolumu(sat)+defterBolumu(sat)+(L?`<h3>Son gün</h3>`+sat("Dükkân satışı",para(L.sales))+sat("Toptancıya ödenen","-"+para(L.mal))+sat("Diğer işler (kirası düşülmüş)",para(L.biz),L.biz<0?"eksi":"")+sat("Kasaya kalan",para(L.net),L.net<0?"eksi":"arti"):"")+
    `<h3>Arsa ve binaların</h3>`+sat(`${S.name} (${S.up.market?"market":"bakkal"})`,"kirada · "+para(rent()))+(Object.values(S.plots).map(p=>sat(`${TIP[p.t].ad} · ${p.t==="ev"?p.lv+" kat":"seviye "+p.lv}${p.eleman?" · yetkilisi var":""}${malli(p)?` · ${stokGun(p)} günlük mal`:""}`,p.t==="ev"?"senin · gelir "+para(TIP.ev.gelir*p.lv):p.own?"tapulu":"kirada · "+para(kiraOf(p)))).join("")||`<p>Başka binan yok. Haritada boş arsaya dokun.</p>`)+(evGeliri()?sat(`Mahalle evi × ${Object.keys(S.evler).length}`,"senin · gelir "+para(evGeliri())):"")+Object.keys(S.alinan).map(a=>sat(a,"satın aldın · gelir "+para(DEGER[a]*.02))).join("")+Object.values(S.avm||{}).map(m=>sat(`AVM · ${m.lv} kat`,"senin · gelir "+para(AVM_GELIR*m.lv))).join("")+(S.port?sat(`Liman · ${S.port.gemi.length} gemi`,"depodaki mal "+para(depoDeger())):"")}
  else if(PNL==="fiyat"){h+=`<p>Satış fiyatını yaz. Alıştan uzaklaşıp pahalılaştıkça müşteri almaz; ucuzlatırsan payın artar. Peynir ve zeytin kilo fiyatıdır.</p><div class="bas"><span>Ürün</span><span>Alış</span><span>Satış</span></div>`;
    for(const k of[...PRODUCTS2,"peynir","zeytin"]){const al=DELI[k]?DELI[k].cost/2:koli(k)/KOLI,f=fiyat(k),m=f-al;
