@@ -12,7 +12,7 @@ const ARAC={araba:{ad:"Araba",al:30000,kira:1500,bakim:300,sinif:1,is:"Küçük 
  kamyonet:{ad:"Kamyonet",al:80000,kira:3000,bakim:600,sinif:2,is:"Orta yük",c:"#4e6d57"},
  kamyon:{ad:"Kamyon",al:120000,kira:5000,bakim:1200,sinif:3,is:"Ağır yük, en çok para",c:"#c99a2e"}};
 const adet=r=>r==="tezgahtar"?(S.staff?1:0):S.crew?.[r]||0;
-const CAL_TIP={depo:2,firin:3,manav:3,sube:4,garaj:2,liman:6,kafe:4,pastane:4,kasap:3,giyim:5,elektronik:6};
+const CAL_TIP={bar:3,restoran:5,gece:6,otel:10,depo:2,firin:3,manav:3,sube:4,garaj:2,liman:6,kafe:4,pastane:4,kasap:3,giyim:5,elektronik:6};
 function calisanDetay(){const D=[],ekle=(ad,n)=>{if(n>0)D.push([ad,Math.round(n)])};
  ekle("Ana dükkân ve ekip",Object.keys(KADRO).reduce((t,r)=>t+adet(r),0)+isElemanlari()+(S.sevk?1:0)+1);
  const T={};for(const p of Object.values(S.plots||{})){const b=CAL_TIP[p.t];if(!b)continue;T[p.t]=(T[p.t]||0)+b*(p.lv||1)}
@@ -69,7 +69,7 @@ const sermaye=()=>S.money+stokDegeri()+plotStokDegeri()+aracDegeri()+binaDegeri(
 function openPanel(tab="finans"){sync();PNL=tab;document.getElementById("pn").style.display="flex";panelCiz()}
 function panelKapa(){PNL=null;document.getElementById("pn").style.display="none";save()}
 /* her şeyi silip baştan: isim kalır */
-function sifirla(){S={name:S.name,day:1,money:CAPITAL,debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
+function sifirla(){S={name:S.name,oynSn:S.oynSn,day:1,money:CAPITAL,debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
 function sifirlaSor(){panelKapa();card={t:"Baştan başla?",lines:["Paran, binaların, her şey silinir.","Geri alınamaz."],btns:[{t:"Vazgeç",fn:()=>{}},{c:"#a23b32",t:"Evet, sıfırdan başla",fn:()=>{sifirla();return"yeni"}}]}}
 let ONAY=null,onZ=0;
 const onT=(a,v,t)=>ONAY&&ONAY.a===a&&ONAY.v==v?"Emin misin?":t,onC=(a,v,c="gri")=>ONAY&&ONAY.a===a&&ONAY.v==v?(c==="tam"?"tam kirmizi":"kirmizi"):c;
@@ -99,7 +99,7 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
    for(const a in ARAC){const A=ARAC[a],n=S.fleet[a]||0,sart=aracSayisi()>=park()?`Park yeri dolu (${park()}): garaj aç ya da bir aracı bırak`:S.money<A.kira?`Kiralamak için ${para(A.kira)} lazım, kasanda ${para(S.money)}`:S.money<A.al?"Satın almaya paran yetmiyor, kiralayabilirsin":"";
     const L_=ADET||1e9,fk_=filo(a)-yoldaki(a),kAl=Math.max(0,Math.min(L_,park()-aracSayisi(),Math.floor(S.money/A.al))),kKi=Math.max(0,Math.min(L_,park()-aracSayisi(),Math.floor(S.money/A.kira))),kBi=S.kiralik[a]&&S.kiraGun?.[a]!==S.day?Math.max(0,Math.min(L_,S.kiralik[a],fk_)):0,kSat=Math.max(0,Math.min(L_,n,fk_));
     h+=`<div class="kart arac"><div><b>${A.ad}</b> ${n?`<i>${n} senin</i>`:""} ${S.kiralik[a]?`<i>${S.kiralik[a]} kirada</i>`:""}<small>${A.is}<br>Satın al ${para(A.al)} · günlük bakım ${para(A.bakim)}<br>Kirala: günlük ${para(A.kira)}</small>${ADET!==1?`<small>Seçili: alırsan ${kAl} araç = ${para(kAl*A.al)}${kSat?` · satarsan ${kSat} araç = +${para(kSat*A.al*.6)}`:""}</small>`:""}${sart?`<small class="eksi">${sart}</small>`:""}${S.kiralik[a]&&!(filo(a)>yoldaki(a)&&S.kiraGun?.[a]!==S.day)?`<small class="eksi">${S.kiraGun?.[a]===S.day?"Bugün kiraladın, yarın bırakabilirsin.":"Araç seferde, dönünce bırakabilirsin."}</small>`:""}${n?(x_=>`<small class="${x_?"":"eksi"}">Elinde ${n} · seferde ${yoldaki(a)} · satılabilir ${x_}${x_?"":" (araç seferde, dönünce satabilirsin)"}</small>`)(Math.max(0,Math.min(n,filo(a)-yoldaki(a)))):""}</div><div>${dug("arac",a,ADET===1?"Satın al":`Al ×${kAl}`,kAl>0)}${dug("kirala",a,ADET===1?"Kirala":`Kirala ×${kKi}`,kKi>0,"gri")}${dug("birak",a,onT("birak",a,ADET===1?"Kirayı bitir":`Bitir ×${kBi}`),kBi>0,onC("birak",a))}${dug("sat",a,onT("sat",a,kSat>1?`Sat ×${kSat}`:"Sat "+para(A.al*.6)),kSat>0,onC("sat",a))}</div></div>`}}
- if(PNL==="finans")h+=`<h3>Oyun</h3>`+dug("bastan",0,"Sıfırdan başla",true,"tam kirmizi");
+ if(PNL==="finans")h+=`<h3>Oyun</h3>`+sat("Toplam oynama süresi",sureYaz(S.oynSn||0))+sat("Bu oturum",sureYaz(OYS))+dug("bastan",0,"Sıfırdan başla",true,"tam kirmizi");
  {const y_=el_.scrollTop;el_.innerHTML=h;el_.scrollTop=y_}}
 let KRT=0,ADET=1;
 const krediYaz=(lim,dug)=>lim<10000?"":`<div style="margin:6px 0 10px"><input id="krTutar" type="text" inputmode="numeric" autocomplete="off" placeholder="İstediğin tutarı yaz (en çok ${para(lim)})" value="${KRT?KRT.toLocaleString("tr-TR"):""}" style="width:100%;box-sizing:border-box;padding:13px;font-size:16px;border-radius:10px;border:1px solid #3a4756;background:#0f151b;color:#fff"><div id="krOn" style="font-size:12px;color:#9fb0c0;margin:6px 2px 8px">${krediOnizle(KRT,lim)}</div>`+dug("kredi_yaz",0,"Yazdığım tutarı çek",true,"tam")+`</div>`;
