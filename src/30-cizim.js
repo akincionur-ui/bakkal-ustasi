@@ -158,7 +158,7 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  x.save();x.translate(180,320);x.scale(ZM,ZM);x.translate(-180,-320);
   {zeminCiz(now);
  {const p=iso(9,1.5+Math.sin(now*.12)*1.5);el(p.a,p.b+6,34,9,"#0002");poly([[p.a-30,p.b-4],[p.a+30,p.b+8],[p.a+22,p.b+18],[p.a-26,p.b+6]],"#6b332f");box(p.a-6,p.b-4,26,13,9,"#345f85");box(p.a+12,p.b+2,18,9,15,"#d9d5cb")}
- const mover=[];
+ const mover=[];bossGun(BS.t0==null?0:Math.min(.1,now-BS.t0));BS.t0=now;mover.push({s:dz(BS.gx,BS.gy)+.35,d:()=>bossCiz(now)});
  for(let i=0;i<3;i++){const k=(now*.06+i/3)%1,gx=-3+k*11,p=iso(gx,3+(i%2?.18:-.18));mover.push({s:dz(gx,3),d:()=>truck(p.a,p.b,.5,["#7d8a94","#3d6689","#4e6d57"][i])})}
  /* seferdeki kamyonların: yolda ve kalan süresiyle */
  (S.trips||[]).forEach((q,i)=>{const k=1-q.left/q.sure,gy=3+Math.sin(k*Math.PI)*5*(i%2?1:-.7),gx=3+(i%2?.15:-.15),p=iso(gx,gy);mover.push({s:dz(gx,gy)+.2,d:()=>{truck(p.a,p.b,q.arac==="araba"?.6:q.arac==="kamyon"?1:.8,ARAC[q.arac]?.c||"#d9a12b");rr(p.a-19,p.b-32,38,13,"#1c242dee",6);tx(`${Math.ceil(q.left)} sn`,p.a,p.b-25,9,"#e0bd75")}})});
@@ -193,6 +193,11 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  if(card)drawCard();fxCiz()}
 /* dokunma: sürükleyince harita kayar */
 function cityTap(p){
+ if(card&&!fx?.blok){if(!card.sure&&(cardTall()||card.btns.length>5)&&inr(p,KX)){card=null;CSC=null;beep(400,.1);return}if(cardTall()){CSC={y:p.y,sy:card.sy||0,p,moved:false};return}}
+ cityTap_(p)}
+cv.addEventListener("pointermove",e=>{if(!CSC||!card)return;const p=pos(e);if(Math.abs(p.y-CSC.y)>6)CSC.moved=true;if(CSC.moved){const mx=cardTop().h-632;card.sy=clamp(CSC.sy-(p.y-CSC.y),0,Math.max(0,mx))}});
+const cscSon=()=>{const q=CSC;CSC=null;if(q&&!q.moved&&card)cityTap_(q.p)};cv.addEventListener("pointerup",cscSon);cv.addEventListener("pointercancel",()=>{CSC=null});
+function cityTap_(p){
  if(fx?.blok){if(fx.t>.9)fx=null;return}
  if(card){const i=card.btns.findIndex((q,i)=>inr(p,B(i)));if(i<0)return;const q=card.btns[i];if(q.ok===false){beep(150,.2);return}const old=card;card=null;DEF.neden=String(q.t||"").replace(/\s*·.*$/,"").slice(0,40);const r=q.fn();beep(700,.1);
   if(r==="yeni"){save();askName();return}save();if(r==="ad")askName();else if(r==="yine")isletmeKart(old.k);else if(r==="nakliye")nakliyeKart();else if(r==="dukkan")dukkanKart();else if(r==="yeni-kart"){}
@@ -217,6 +222,7 @@ cv.addEventListener("pointermove",e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerI
 const ptrSon=e=>{ptr.delete(e.pointerId);if(ptr.size<2)twist=null};cv.addEventListener("pointerup",ptrSon);cv.addEventListener("pointercancel",ptrSon);
 cv.addEventListener("pointermove",e=>{if(!pan||C.phase!=="city")return;const p=pos(e),dx=(p.x-pan.x)/ZM,dy=(p.y-pan.y)/ZM;if(Math.hypot(dx*ZM,dy*ZM)>8)pan.moved=true;if(pan.moved){cam.x=pan.cx+dx;cam.y=pan.cy+dy;kamSinir()}});
 cv.addEventListener("pointerup",e=>{const q=pan;pan=null;if(!q||q.moved||C.phase!=="city"||card)return;if(q.akt){q.akt();return}const p=(p0=>({x:180+(p0.x-180)/ZM,y:320+(p0.y-320)/ZM}))(pos(e));
+ {const b_=iso(BS.gx,BS.gy);if(Math.abs(p.x-b_.a)<16&&p.y>b_.b-46&&p.y<b_.b+6){bossKart();return}}
  let hit=things().filter(o=>{if(o.id==="bos")return false;if(o.id==="park")return false;const c=iso(o.gx,o.gy);if(o.id==="yapi"||o.id==="yapiyeri"){const big=!!o.m.kare;return Math.abs(p.x-c.a)<(big?75:44)&&p.y>c.b-(big?60:o.z+20)&&p.y<c.b+(big?36:22)}if(o.id==="port"||o.id==="portyeri")return Math.abs(p.x-c.a)<(o.id==="port"?75:40)&&p.y>c.b-70&&p.y<c.b+38;if(o.id==="avm")return Math.abs(p.x-c.a)<75&&p.y>c.b-o.z-30&&p.y<c.b+36;return Math.abs(p.x-c.a)<(o.lot?44:40)&&p.y>c.b-(o.z||14)-(o.id==="ev"?18:38)&&p.y<c.b+26}).sort((a,b)=>oncelik(a)-oncelik(b)).pop();
  /* boş büyük yapı yeri yalnız kendi karosu ya da tabelasıyla seçilir */
  if(hit?.id==="yapiyeri"&&!hit.m.kare){const d=(p.x-cam.x)/(TW/2),u=(p.y-cam.y)/(TH/2),c=iso(hit.gx,hit.gy);
@@ -224,3 +230,28 @@ cv.addEventListener("pointerup",e=>{const q=pan;pan=null;if(!q||q.moved||C.phase
  {const bk=bosKaro(p);if(bk&&(!hit||hit.id==="park"||(hit.id==="ev"&&p.y>iso(hit.gx,hit.gy).b+6))){araziKart(...bk);return}}
  if(!hit)return;if(hit.id==="tabela"||hit.id==="kilit")kilitKart(hit.sm);else if(hit.id==="mine")dukkanKart();else if(hit.id==="avm")avmKart(hit.av);else if(hit.id==="yapi"||hit.id==="yapiyeri")yapiKart(hit.m);else if(hit.id==="parsel")parselKart(hit.sid,hit.n);else if(hit.id==="port")limanKart();else if(hit.id==="portyeri")card={t:"Liman yeri",lines:isletme("liman").length?["Antreponu açtın, limanı kurabilirsin."]:["Önce kıyıdaki arsaya Liman antreposu kur.",`Sonra büyük liman: ${tl(LIMAN_BEDEL)}.`],btns:[...(isletme("liman").length?[{c:"#8a6427",t:`Büyük liman kur · ${tl(LIMAN_BEDEL)}`,sub:need(LIMAN_BEDEL)||"Gemi alabilirsin",ok:S.money>=LIMAN_BEDEL,fn:()=>{limanKur()}}]:[]),close]};else if(hit.id==="ev")evKart(hit);else if(hit.id==="rakip"){if(S.alinan[hit.r.ad])alinanKart(hit.r);else rakipKart(hit.r.ad)}
  else if(S.plots[hit.k])isletmeKart(hit.k);else arsaKart(hit.k)});
+
+/* patron: haritada gezer, ekibe seslenir */
+const BS={gx:3,gy:3,yol:[],bekle:2,say:"",hedef:null,t0:null};
+function bossYol(){const ks=Object.keys(S.plots||{}).filter(k=>ARSALAR[k]&&!kapaliMi(k));let tx,ty;
+ if(ks.length&&Math.random()<.85){const k=ks[rnd(ks.length)],g=ARSALAR[k];BS.hedef=k;tx=clamp(3+6*Math.round((g[0]-3)/6),-15,3);ty=clamp(g[1],-15,21)}
+ else{BS.hedef=null;tx=3-6*rnd(3);ty=3+6*(rnd(4)-1)}
+ const y3=clamp(3+6*Math.round((BS.gy-3)/6),-15,21),onH=(BS.gy-3)%6===0,pts=[];
+ if(!onH){pts.push([BS.gx,y3]);pts.push([tx,y3])}else pts.push([tx,BS.gy]);
+ pts.push([tx,ty]);BS.yol=pts.filter(q=>Math.hypot(q[0]-BS.gx,q[1]-BS.gy)>.01||true)}
+function bossKonus(){const p=BS.hedef&&S.plots[BS.hedef];let L=["Hep birlikte büyüyoruz!","Ekip, bu şehri biz kuracağız!","Maaşlar zamanında, moral yüksek!","Çalışan arkadaşlar, aferin size!"];
+ if(S.money<0)L=["Kasa ekside, dikkatli olalım ekip!"];
+ else if(p&&TIP[p.t]){if(TIP[p.t].g&&malli(p)&&!stokGun(p))L=["Raflar boş, mal alınsın hemen!"];else if(TUR.includes(p.t))L=sezon()>1.3?["Sezon çok iyi, turist akını var!"]:sezon()<.7?["Kış geldi, dişimizi sıkacağız."]:["Sahile turist geliyor, hazır olun!"];else L=[`${TIP[p.t].ad} ekibi, ciroyu patlatıyoruz!`,"Müşteriye güleryüz, ekip!"]}
+ BS.say=L[rnd(L.length)];BS.bekle=3.6}
+function bossGun(dt){if(C.phase!=="city"||!dt)return;if(BS.bekle>0){BS.bekle-=dt;if(BS.bekle<=0)BS.say="";return}
+ if(!BS.yol.length){bossYol();return}
+ const[w0,w1]=BS.yol[0],dx=w0-BS.gx,dy=w1-BS.gy,d=Math.hypot(dx,dy),st=.9*dt;
+ if(d<=st){BS.gx=w0;BS.gy=w1;BS.yol.shift();if(!BS.yol.length)bossKonus()}else{BS.gx+=dx/d*st;BS.gy+=dy/d*st}}
+function bossCiz(now){const p=iso(BS.gx,BS.gy),yur=BS.bekle<=0,sw=yur?Math.sin(now*9)*2.4:0,st=(S.patron??0)%4;
+ const[c1,c2,c3]=[["#1f2933","#c23a32","#d9d2c0"],["#2f6f8f","#e8e2d0","#3b4a5a"],["#8a6b4a","#f2efe6","#4a3f35"],["#7a2f5a","#e8d8e0","#2a2a33"]][st];
+ x.save();x.translate(p.a,p.b);x.scale(1.3,1.3);x.translate(-p.a,-p.b);el(p.a,p.b+1,8,3,"#0004");rr(p.a-4.5+sw*.3,p.b-9,4,9,c3,1);rr(p.a+.5-sw*.3,p.b-9,4,9,c3,1);
+ rr(p.a-6,p.b-22,12,14,c1,3);if(st===2)rr(p.a-4.5,p.b-17,9,9,c2,2);else rr(p.a-1,p.b-21,2.4,10,c2,1);
+ rr(p.a-9,p.b-21+sw*.2,3,10,c1,1.5);if(yur)rr(p.a+6,p.b-21-sw*.2,3,10,c1,1.5);else rr(p.a+6.5,p.b-31+Math.sin(now*10)*2,3,10,c1,1.5);
+ el(p.a,p.b-27,4.8,5,"#d9ad88");el(p.a,p.b-30,5,2.8,st===3?"#4a2a22":"#2b2320");x.restore();
+ if(BS.bekle>0&&BS.say){const w=Math.min(200,BS.say.length*5.1+18),bx=p.a;rr(bx-w/2,p.b-68,w,20,"#fffffff2",9);poly([[bx-4,p.b-49],[bx+4,p.b-49],[bx,p.b-43]],"#fffffff2");fit(BS.say,bx,p.b-58,w-10,9,"#1d2630")}}
+function bossKart(){card={t:`${S.name||"Patron"} · Patron`,lines:[`${S.sehirAd||"Şehir"} · Seviye ${seviye()}`,`Ekipte ${calisan().toLocaleString("tr-TR")} kişi çalışıyor`,BS.say||"Şehri geziyor, ekibi dinliyor."],btns:[{t:"Yanına git",fn:()=>{bolgeGit([BS.gx,BS.gy])}},close]};beep(520,.1)}

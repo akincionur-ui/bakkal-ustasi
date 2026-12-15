@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.17";
+const SURUM="5.18";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -563,7 +563,8 @@ function devral(){const w=S.work;if(!w)return;S.work=null;S.money+=w.sales;vardi
 const close={t:"Kapat",fn:()=>{}};
 const need=n=>S.money>=n?null:`${tl(n-S.money)} eksiğin var`;
 const satirSay=()=>card.iki?Math.ceil((card.btns.length-1)/2)+1:card.btns.length;
-const cardTop=()=>{const h=46+card.lines.length*19+satirSay()*ADIM()+12;return{h,top:Math.max(8,(640-h)/2)}};
+const cardTop=()=>{const h=46+card.lines.length*19+satirSay()*ADIM()+12;return{h,top:h>624?8-(card.sy||0):Math.max(8,(640-h)/2)}};
+const cardTall=()=>cardTop().h>624,KX={a:258,b:8,w:94,h:32};let CSC=null;
 const B=i=>{const y=cardTop().top+46+card.lines.length*19+6;if(card.iki&&i<card.btns.length-1)return{a:34+(i%2)*148,b:y+Math.floor(i/2)*ADIM(),w:144,h:ADIM()-6};
  return{a:34,b:y+(card.iki?satirSay()-1:i)*ADIM(),w:292,h:ADIM()-6}};
 const ADIM=()=>card.btns.length>6?50:54;
@@ -585,7 +586,8 @@ function gazeteCiz(top,h){const G=card.gz,a=26,w=308,y0=top+2;x.save();x.transla
  x.restore()}
 function drawCard(){x.fillStyle="#000a";x.fillRect(0,0,360,640);const{h,top}=cardTop();if(card.gz){gazeteCiz(top,h)}else{rr(20,top,320,h,"#222b35",8);
  fit(card.t,180,top+26,296,17,"#fff");card.lines.forEach((l,i)=>fit(l,180,top+52+i*19,296,12,"#a3afbb"))}
- card.btns.forEach((q,i)=>{const b=B(i),ok=q.ok!==false;rr(b.a,b.b,b.w,b.h,!ok?"#3a424d":q===close?"#465160":q.c||"#24705a",8);fit(q.t,b.a+b.w/2,b.b+(q.sub?16:24),b.w-12,13,ok?"#fff":"#8f9ba7");if(q.sub)fit(q.sub,b.a+b.w/2,b.b+34,b.w-10,10,ok?"#d5e6de":"#8f9ba7")})}
+ card.btns.forEach((q,i)=>{const b=B(i),ok=q.ok!==false;rr(b.a,b.b,b.w,b.h,!ok?"#3a424d":q===close?"#465160":q.c||"#24705a",8);fit(q.t,b.a+b.w/2,b.b+(q.sub?16:24),b.w-12,13,ok?"#fff":"#8f9ba7");if(q.sub)fit(q.sub,b.a+b.w/2,b.b+34,b.w-10,10,ok?"#d5e6de":"#8f9ba7")});
+ if(!card.sure&&(cardTall()||card.btns.length>5)){rr(KX.a,KX.b,KX.w,KX.h,"#a23b32",8);fit("✕ Kapat",KX.a+KX.w/2,KX.b+16,KX.w-10,13,"#fff");if(cardTall())fit("↕ kaydır",180,632,120,10,"#e0bd75")}}
 function arsaKart(k){const tips=Object.keys(TIP).filter(t=>(t!=="liman"||KIYI.includes(k))&&(t!=="depo"||!S.depo)&&(!TIP[t].kiyi||kiyiMi(k)));
  if(S.taken[k]){const demir=S.taken[k]==="d",f=devirBedeli();card={t:demir?BOSS:S.taken[k]==="r"?"Rakipte":S.taken[k],lines:[demir?"Bu bina Demir Holding'in.":"Bu arsayı "+(S.taken[k]==="r"?"rakip":S.taken[k])+" tutuyor."],btns:[{t:`Devir al · ${tl(f)}`,sub:need(f)||"Arsa boşalır",ok:S.money>=f,fn:()=>{S.money-=f;delete S.taken[k]}},close]};return}
  const av=avmAlani(k);const oz=ozelMi(k),iade=(S.araziBdl?.[k]||ARAZI)*.6;card={t:oz?"Senin arsan":"Boş arsa",iki:true,lines:[oz?"Tapulu arsa: kira yok. Ne kuracaksın?":av?"Buraya ne açacaksın? Bu 4 arsaya AVM de olur.":"Buraya ne açacaksın?"],btns:[...(S.yapi?.merkez?[]:S.yapiAcik?.merkez?[merkezDugme(k)]:[(m=>({c:"#3d4a57",t:"Holding Merkezi · kilitli",sub:sartDurum(m),ok:false,fn:()=>{}}))(YAPILAR.find(q=>q.id==="merkez"))]),...(av?[{c:"#8a6427",t:"Dev AVM",sub:`4 arsa · ${tl(avmBedel())}`,fn:()=>{avmKurKart(av);return"yeni-kart"}}]:[]),...tips.map(t=>{const T=TIP[t];return{t:T.ad,sub:t==="ev"?`${tl(T.kur)} · gelir ${tl(T.gelir)}`:oz?`${tl(T.kur)} · kira yok`:`${tl(T.kur)} · kira ${tl(T.kira)}`,fn:()=>{kurKart(k,t);return"yeni-kart"}}}),...(oz?[{c:"#a23b32",t:"Arsayı sat",sub:`+${tl(iade)}`,fn:()=>{S.money+=iade;delete S.ozel[k];delete ARSALAR[k];delete S.araziBdl?.[k]}}]:[]),close]}}
