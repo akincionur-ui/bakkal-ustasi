@@ -70,6 +70,11 @@ function openPanel(tab="finans"){sync();PNL=tab;document.getElementById("pn").st
 function panelKapa(){PNL=null;document.getElementById("pn").style.display="none";save()}
 /* her şeyi silip baştan: isim kalır */
 function sifirla(){S={name:S.name,oynSn:S.oynSn,day:1,money:CAPITAL,debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
+/* oyun kayıtları: 3 yuva; yeni oyun açarken eskisini sakla, istediğinde geri dön */
+const SLOT=n=>"tezgah-slot-"+n,slotOku=n=>{try{const k=JSON.parse(localStorage.getItem(SLOT(n)));return k&&k.stock?k:null}catch{return null}},slotBos=()=>[1,2,3].find(n=>!slotOku(n));
+function slotBolumu(dug,onT,onC){let h=dug("yeni_sakla",0,slotBos()?"Yeni oyun başlat<br><small>şu anki oyunu saklar, sonra geri dönebilirsin</small>":"Kayıt yuvaları dolu (3), birini sil",!!slotBos(),"");
+ for(const n of[1,2,3]){const k=slotOku(n);if(k)h+=`<div class="kart arac"><div><b>Kayıt ${n} · ${k.name||"Oyun"}</b><small>${k.sehirAd||"-"} · Hafta ${k.day||1} · ${para(k.money||0)}</small></div><div>${dug("slot_yukle",n,"Bu oyuna geç",true)}${dug("slotsil",n,onT("slotsil",n,"Sil"),true,onC("slotsil",n))}</div></div>`}
+ return h}
 function sifirlaSor(){panelKapa();card={t:"Baştan başla?",lines:["Paran, binaların, her şey silinir.","Geri alınamaz."],btns:[{t:"Vazgeç",fn:()=>{}},{c:"#a23b32",t:"Evet, sıfırdan başla",fn:()=>{sifirla();return"yeni"}}]}}
 let ONAY=null,onZ=0;
 const onT=(a,v,t)=>ONAY&&ONAY.a===a&&ONAY.v==v?"Emin misin?":t,onC=(a,v,c="gri")=>ONAY&&ONAY.a===a&&ONAY.v==v?(c==="tam"?"tam kirmizi":"kirmizi"):c;
@@ -99,7 +104,7 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
    for(const a in ARAC){const A=ARAC[a],n=S.fleet[a]||0,sart=aracSayisi()>=park()?`Park yeri dolu (${park()}): garaj aç ya da bir aracı bırak`:S.money<A.kira?`Kiralamak için ${para(A.kira)} lazım, kasanda ${para(S.money)}`:S.money<A.al?"Satın almaya paran yetmiyor, kiralayabilirsin":"";
     const L_=ADET||1e9,fk_=filo(a)-yoldaki(a),kAl=Math.max(0,Math.min(L_,park()-aracSayisi(),Math.floor(S.money/A.al))),kKi=Math.max(0,Math.min(L_,park()-aracSayisi(),Math.floor(S.money/A.kira))),kBi=S.kiralik[a]&&S.kiraGun?.[a]!==S.day?Math.max(0,Math.min(L_,S.kiralik[a],fk_)):0,kSat=Math.max(0,Math.min(L_,n,fk_));
     h+=`<div class="kart arac"><div><b>${A.ad}</b> ${n?`<i>${n} senin</i>`:""} ${S.kiralik[a]?`<i>${S.kiralik[a]} kirada</i>`:""}<small>${A.is}<br>Satın al ${para(A.al)} · haftalık bakım ${para(A.bakim)}<br>Kirala: haftalık ${para(A.kira)}</small>${ADET!==1?`<small>Seçili: alırsan ${kAl} araç = ${para(kAl*A.al)}${kSat?` · satarsan ${kSat} araç = +${para(kSat*A.al*.6)}`:""}</small>`:""}${sart?`<small class="eksi">${sart}</small>`:""}${S.kiralik[a]&&!(filo(a)>yoldaki(a)&&S.kiraGun?.[a]!==S.day)?`<small class="eksi">${S.kiraGun?.[a]===S.day?"Bu hafta kiraladın, haftaya bırakabilirsin.":"Araç seferde, dönünce bırakabilirsin."}</small>`:""}${n?(x_=>`<small class="${x_?"":"eksi"}">Elinde ${n} · seferde ${yoldaki(a)} · satılabilir ${x_}${x_?"":" (araç seferde, dönünce satabilirsin)"}</small>`)(Math.max(0,Math.min(n,filo(a)-yoldaki(a)))):""}</div><div>${dug("arac",a,ADET===1?"Satın al":`Al ×${kAl}`,kAl>0)}${dug("kirala",a,ADET===1?"Kirala":`Kirala ×${kKi}`,kKi>0,"gri")}${dug("birak",a,onT("birak",a,ADET===1?"Kirayı bitir":`Bitir ×${kBi}`),kBi>0,onC("birak",a))}${dug("sat",a,onT("sat",a,kSat>1?`Sat ×${kSat}`:"Sat "+para(A.al*.6)),kSat>0,onC("sat",a))}</div></div>`}}
- if(PNL==="finans")h+=`<h3>Oyun</h3>`+sat("Toplam oynama süresi",sureYaz(S.oynSn||0))+sat("Bu oturum",sureYaz(OYS))+dug("bastan",0,"Sıfırdan başla",true,"tam kirmizi");
+ if(PNL==="finans")h+=`<h3>Oyun</h3>`+sat("Toplam oynama süresi",sureYaz(S.oynSn||0))+sat("Bu oturum",sureYaz(OYS))+slotBolumu(dug,onT,onC)+dug("bastan",0,"Sıfırdan başla (eskisi silinir)",true,"tam kirmizi");
  {const y_=el_.scrollTop;el_.innerHTML=h;el_.scrollTop=y_}}
 let KRT=0,ADET=1;
 const krediYaz=(lim,dug)=>lim<10000?"":`<div style="margin:6px 0 10px"><input id="krTutar" type="text" inputmode="numeric" autocomplete="off" placeholder="İstediğin tutarı yaz (en çok ${para(lim)})" value="${KRT?KRT.toLocaleString("tr-TR"):""}" style="width:100%;box-sizing:border-box;padding:13px;font-size:16px;border-radius:10px;border:1px solid #3a4756;background:#0f151b;color:#fff"><div id="krOn" style="font-size:12px;color:#9fb0c0;margin:6px 2px 8px">${krediOnizle(KRT,lim)}</div>`+dug("kredi_yaz",0,"Yazdığım tutarı çek",true,"tam")+`</div>`;
@@ -108,7 +113,9 @@ document.getElementById("pn").addEventListener("input",e=>{if(e.target.id!=="krT
 document.getElementById("pn").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const{a,v}=b.dataset;DEF.neden=(b.textContent||"").trim().split("\n")[0].replace(/\s*·.*$/,"").slice(0,40)||null;
  if(a==="kapat"){panelKapa();return}
  if(a==="bastan"){sifirlaSor();return}
- if(["cikar","kapat_kredi","birak","sat"].includes(a)){if(!(ONAY&&ONAY.a===a&&ONAY.v==v&&Date.now()-onZ>350)){if(ONAY&&ONAY.a===a&&ONAY.v==v)return;ONAY={a,v};onZ=Date.now();setTimeout(()=>{ONAY=null;if(PNL)panelCiz()},3500);panelCiz();return}}else ONAY=null;
+ if(a==="yeni_sakla"){const n=slotBos();if(!n)return;panelKapa();card={t:"Yeni oyun başlasın mı?",lines:[`Şu anki oyunun Kayıt ${n}'e saklanır.`,"İstediğin zaman Finans > Oyun bölümünden dönersin."],btns:[{t:"Vazgeç",fn:()=>{}},{c:"#2b6f9c",t:"Evet, yeni oyun",fn:()=>{save();localStorage.setItem(SLOT(n),JSON.stringify(S));sifirla();return"yeni"}}]};return}
+ if(a==="slot_yukle"){const k=slotOku(v);if(!k)return;save();localStorage.setItem(SLOT(v),JSON.stringify(S));S=k;save();location.reload();return}
+ if(["cikar","kapat_kredi","birak","sat","slotsil"].includes(a)){if(!(ONAY&&ONAY.a===a&&ONAY.v==v&&Date.now()-onZ>350)){if(ONAY&&ONAY.a===a&&ONAY.v==v)return;ONAY={a,v};onZ=Date.now();setTimeout(()=>{ONAY=null;if(PNL)panelCiz()},3500);panelCiz();return}}else ONAY=null;
  if(a==="sekme"){PNL=v;document.getElementById("pnic").scrollTop=0}
  else if(a==="sifir")S.price={};
  else if(a==="vade")KVADE=+v;
@@ -119,6 +126,7 @@ document.getElementById("pn").addEventListener("click",e=>{const b=e.target.clos
  else if(a==="al"){const K_=KADRO[v];if(S.money<K_.ise)return;if(v==="tezgahtar"){S.money-=K_.ise;devral();S.staff=true;if(C.phase==="city")startStaff()}else{const k=Math.min(ADET||1e9,azami(v)-adet(v),Math.floor(S.money/K_.ise));if(k<=0)return;S.money-=k*K_.ise;S.crew[v]=(S.crew[v]||0)+k;S.news=`${k} ${K_.ad.toLowerCase()} işe alındı`;yetkiliAl()}}
  else if(a==="yetki"){if(S.staff&&tecrube()>=USTA)S.yetki=!S.yetki}
  else if(a==="cikar"){if(v==="tezgahtar"){devral();S.tec=0;S.yetki=false;S.staff=false;if(C.phase==="city")startStaff()}else{const k=Math.min(ADET||1e9,S.crew[v]||0);S.crew[v]-=k;S.news=`${k} kişi çıkarıldı`}}
+ else if(a==="slotsil"){localStorage.removeItem(SLOT(v))}
  else if(a==="adet")ADET=+v;
  else if(a==="arac"){const k=Math.min(ADET||1e9,park()-aracSayisi(),Math.floor(S.money/ARAC[v].al));if(k<=0)return;S.money-=k*ARAC[v].al;S.fleet[v]=(S.fleet[v]||0)+k;S.news=`${k} ${ARAC[v].ad} satın alındı`}
  else if(a==="kirala"){const k=Math.min(ADET||1e9,park()-aracSayisi(),Math.floor(S.money/ARAC[v].kira));if(k<=0)return;S.money-=k*ARAC[v].kira;S.kiralik[v]=(S.kiralik[v]||0)+k;(S.kiraGun??={})[v]=S.day}
