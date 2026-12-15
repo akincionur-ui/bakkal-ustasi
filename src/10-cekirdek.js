@@ -361,4 +361,4 @@ function loop_(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=no
  // çırak okutulan ürünü hemen ve kırmadan poşete dizer
  if(S.up.cirak&&C.phase=="scan"){const it=C.items.find(i=>i.scan&&!i.bag&&i!==drag?.it);if(it)pack(it)}
  if(!["night","stock","order","city","name","truck"].includes(C.phase))crowd(d);
- fxTick(d);draw();durCiz()}
+ fxTick(d);draw();durCiz();defterIzle()}

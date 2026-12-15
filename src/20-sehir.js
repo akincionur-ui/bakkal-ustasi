@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.1";
+const SURUM="5.4";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -199,7 +199,7 @@ const teminat=()=>Math.round(binaDegeri()+aracDegeri()+gunlukKazanc()*20);
 const krediBorc=()=>(S.kredi||[]).reduce((t,k)=>t+k.kalan,0);
 const krediLimit=()=>Math.max(0,Math.floor((teminat()*.7-krediBorc())/10000)*10000);
 const kapama=k=>Math.round(k.kalan*(1-VADE[k.vade]/(1+VADE[k.vade])/2));
-function krediCek(n){n=Math.min(n,krediLimit());if(n<=0)return;const kalan=Math.round(n*(1+faizOran(KVADE)));(S.kredi??=[]).push({ana:n,kalan,taksit:Math.ceil(kalan/KVADE),vade:KVADE,kacan:0});S.money+=n;S.news=`Banka ${tl(n)} kredi verdi.`;beep(880,.2)}
+function krediCek(n){n=Math.min(n,krediLimit());if(n<=0)return;DEF.neden="Kredi çekildi";const kalan=Math.round(n*(1+faizOran(KVADE)));(S.kredi??=[]).push({ana:n,kalan,taksit:Math.ceil(kalan/KVADE),vade:KVADE,kacan:0});S.money+=n;S.news=`Banka ${tl(n)} kredi verdi.`;beep(880,.2)}
 /* üst üste 3 taksit kaçarsa banka en değerli teminata el koyar */
 function hacizEt(){const L=[];
  for(const k in S.plots){const p=S.plots[k];L.push({ad:TIP[p.t].ad,d:TIP[p.t].kur*p.lv*.3+(p.own?ARSA:0),sil:()=>{delete S.plots[k];S.depo=isletme("depo").length?1:0}})}
@@ -402,7 +402,7 @@ const biletFiyat=()=>120+takim().guc*3;
 function macOyna(gun){if(!yapiVar(STADM)||gun%7)return;const T=takim(),p=Math.max(.2,Math.min(.9,.2+T.guc/130)),r=Math.random(),son=r<p?"G":r<p+.2*(1-p)?"B":"M";
  const a=son==="G"?1+Math.floor(Math.random()*3)+(Math.random()<.2?1:0):son==="B"?Math.floor(Math.random()*3):Math.floor(Math.random()*2),b=son==="G"?Math.floor(Math.random()*a):son==="B"?a:a+1+Math.floor(Math.random()*2);
  const dol=Math.max(.4,Math.min(1,.45+T.guc/200+(T.son==="G"?.1:T.son==="M"?-.05:0))),seyirci=Math.round(stadKap()*dol),bilet=seyirci*biletFiyat(),C=stadCevre(),cevre=Math.round(C.b*dol),topl=bilet+cevre;
- S.money+=topl;T.o++;if(son==="G")T.g++;else if(son==="B")T.b++;T.son=son;T.para=(T.para||0)+topl;
+ S.money+=topl;defterYaz("Maç günü geliri",topl);T.o++;if(son==="G")T.g++;else if(son==="B")T.b++;T.son=son;T.para=(T.para||0)+topl;
  const sk=`${T.ad} ${a} - ${b} Rakip`;
  S.macRapor={t:"MAÇ GÜNÜ",lines:[sk,son==="G"?"Şehir sevinçten çıldırdı!":son==="B"?"Beraberlik, taraftar kararsız.":"Yenildik, ama taraftar yanımızda.",`Seyirci: ${seyirci.toLocaleString("tr-TR")} kişi`,`Bilet geliri: ${tl(bilet)}`,C.n?`Çevre kafe ve dükkânlar (${C.n}): ${tl(cevre)}`:"Çevrene kafe, pastane kurarsan maç günü daha çok kazanırsın."]};
  S.news=`Maç günü: ${a}-${b} · +${tl(topl)}`}
@@ -479,9 +479,15 @@ const anlik=()=>{if(["night","order","stock","name"].includes(C.phase))return S.
 /* yetkili, genel müdür ya da yetkili eleman: mal azalınca beklemeden alır */
 const sorumlu=p=>!!(p.eleman||S.crew?.genel||(S.staff&&S.yetki));
 function yetkiliAl(){for(const p of Object.values(S.plots||{}))if(malli(p)&&sorumlu(p)&&stokGun(p)<=1){const f=malAl(p);if(f&&S.gun)S.gun.oto=(S.gun.oto||0)+f}}
+const DEF={son:null,neden:null,S:null};
+function defterYaz(ad,v,gun){v=Math.round(v);if(!v)return;const D=S.defter??=[],g=gun??S.day,e=D.find(q=>q.g===g&&q.a===ad);if(e)e.v+=v;else D.push({g,a:ad,v});if(D.length>400)D.splice(0,D.length-400)}
+function defterIzle(){if(DEF.S!==S||DEF.son===null){DEF.S=S;DEF.son=S.money;DEF.neden=null;return}const d=S.money-DEF.son;DEF.son=S.money;if(Math.abs(d)>=1)defterYaz(DEF.neden||"Tezgâh ve diğer",d);DEF.neden=null}
+function defterBolumu(sat){const D=S.defter||[];if(!D.length)return`<h3>Para hareketleri</h3><p>Henüz kayıt yok. Bir gün bitince burada görürsün.</p>`;
+ const son=D.filter(q=>q.g>S.day-8),kotu=son.reduce((m,q)=>q.v<m.v?q:m,{v:0});
+ return`<h3>Para hareketleri</h3>`+(kotu.v<0?sat(`En büyük kayıp (Gün ${kotu.g})`,"-"+para(-kotu.v),"eksi")+sat(kotu.a,"","") :"")+D.slice(-40).reverse().map(q=>sat(`Gün ${q.g} · ${q.a}`,(q.v>0?"+":"-")+para(Math.abs(q.v)),q.v<0?"eksi":"arti")).join("")}
 function gunSonu(){yetkiliAl();if(S.port)S.port.sip=[0,1,2].map(siparisUret);
- const ham=bizNet(),g=gider(),G=S.gun;S.money+=ham-g;const risk=gunRiski();krediOde();const biz=ham-(G.oto||0);S.last={sales:G.sales,mal:G.mal,biz:biz+risk,net:G.sales+G.extra-G.mal+biz+risk-g};
- if(S.debt>0&&S.day>=DAYS)S.debt+=100;const gun=S.day;macOyna(gun);S.day++;S.saat=0;S.gun={sales:0,mal:0,extra:0};expire();if(S.staff)S.expired={};kontrol();return{biz,g,gun,net:S.last.net}}
+ const ham=bizNet(),g=gider(),G=S.gun;const m0=S.money;S.money+=ham-g;defterYaz("Günlük kazanç (işletmeler, yapılar)",ham);defterYaz("Günlük gider (kira, maaş, bakım, sigorta)",-g);const m1=S.money;const risk=gunRiski();defterYaz("Şehir yatırımları sonucu",S.money-m1);const m2=S.money;krediOde();defterYaz("Kredi taksitleri",S.money-m2);const biz=ham-(G.oto||0);S.last={sales:G.sales,mal:G.mal,biz:biz+risk,net:G.sales+G.extra-G.mal+biz+risk-g};
+ if(S.debt>0&&S.day>=DAYS)S.debt+=100;const gun=S.day;macOyna(gun);DEF.son=S.money;S.day++;S.saat=0;S.gun={sales:0,mal:0,extra:0};expire();if(S.staff)S.expired={};kontrol();return{biz,g,gun,net:S.last.net}}
 /* tezgâhtar çalıştıkça öğrenir; 8 vardiyada (1 gün) usta olur, o zaman sipariş yetkisi verilebilir */
 const USTA=8;let sadeceSiparis=false;
 const tecrube=()=>Math.min(USTA,S.tec||0);

@@ -194,7 +194,7 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
 /* dokunma: sürükleyince harita kayar */
 function cityTap(p){
  if(fx?.blok){if(fx.t>.9)fx=null;return}
- if(card){const i=card.btns.findIndex((q,i)=>inr(p,B(i)));if(i<0)return;const q=card.btns[i];if(q.ok===false){beep(150,.2);return}const old=card;card=null;const r=q.fn();beep(700,.1);
+ if(card){const i=card.btns.findIndex((q,i)=>inr(p,B(i)));if(i<0)return;const q=card.btns[i];if(q.ok===false){beep(150,.2);return}const old=card;card=null;DEF.neden=String(q.t||"").replace(/\s*·.*$/,"").slice(0,40);const r=q.fn();beep(700,.1);
   if(r==="yeni"){save();askName();return}save();if(r==="ad")askName();else if(r==="yine")isletmeKart(old.k);else if(r==="nakliye")nakliyeKart();else if(r==="dukkan")dukkanKart();else if(r==="yeni-kart"){}
   return}
  let akt=null;
