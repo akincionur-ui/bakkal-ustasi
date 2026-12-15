@@ -12,9 +12,9 @@ const ARAC={araba:{ad:"Araba",al:30000,kira:1500,bakim:300,sinif:1,is:"Küçük 
  kamyonet:{ad:"Kamyonet",al:80000,kira:3000,bakim:600,sinif:2,is:"Orta yük",c:"#4e6d57"},
  kamyon:{ad:"Kamyon",al:120000,kira:5000,bakim:1200,sinif:3,is:"Ağır yük, en çok para",c:"#c99a2e"}};
 const adet=r=>r==="tezgahtar"?(S.staff?1:0):S.crew?.[r]||0;
-const calisan=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r),0)+isElemanlari()+(S.sevk?1:0);
+const calisan=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r),0)+isElemanlari()+(S.sevk?1:0)+alinanCalisan();
 const isElemanlari=()=>Object.values(S.plots||{}).filter(p=>p.eleman).length;
-const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0);
+const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0)+alinanMaas();
 const seviyeTop=t=>isletme(t).reduce((n,p)=>n+p.lv,0);
 const azami=r=>r==="kasiyer"?3+2*isletme("sube").length:r==="sofor"?6+2*seviyeTop("garaj"):r==="mudur"?1+Math.floor(isletme().filter(malli).length/4):1;
 /* genel müdür dükkânın rafını da her an takip eder */
