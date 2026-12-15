@@ -421,7 +421,7 @@ function loop_(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=no
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="4.6";
+const SURUM="4.7";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -484,7 +484,7 @@ const activeRivals=()=>RIVALS.filter(r=>rakipAcik(r)&&!S.alinan?.[r.ad]&&!S.yiki
 const isletme=t=>Object.values(S.plots||{}).filter(p=>!t||p.t===t);
 const share=()=>Math.round(clamp(50+(S.rep-(S.rp??62))*.8+(S.up.market?12:0)+8*isletme("sube").length+(S.sale?15:0)-(S.ignored?15:0)-8*(activeRivals().length-1)+(S.semt?26:0)+14*Object.keys(S.semtler||{}).length+clamp((1-fiyatEndeksi())*60,-15,15)-Math.min(30,3*demirSayi())-(S.fiyatSavasi>=S.day?10:0)-(S.demirKazandi?10:0),15,85));
 const unvan=()=>{const n=isletme().filter(p=>p.t!=="depo").length;return n>=7?(S.yapi?.merkez?"Holding":"Şirketler grubu"):n>=4?"Şirketler grubu":n>=2?"Yerel zincir":S.up.market?"Market":"Bakkal"};
-let card=null,auto=false,cam=null,pan=null;
+let card=null,auto=false,cam=null,pan=null,ZM=1;
 function sync(){for(const k in ARSALAR)if(k[0]==="Z")delete ARSALAR[k];Object.assign(ARSALAR,S.ozel||{});S.harita=null;S.rp??=62;S.plots??={};S.taken??={};S.trips??=[];S.evler??={};S.alinan??={};S.ret??={};if(typeof S.red!=="number")S.red=0;S.trade??={n:0,p:9000,cost:0};S.saat??=0;S.gun??={sales:0,mal:0,extra:0};S.crew??={};S.price??={};S.kiralik??={};
  if(!S.fleet){S.fleet={};const g=isletme("garaj").reduce((t,p)=>t+p.lv,0);if(g)S.fleet.kamyonet=g}
  if(S.biz){const yer={firin:"b",sube:"d",nakliye:"f",liman:"h"};for(const k in S.biz)if(S.biz[k])S.plots[yer[k]]={t:k==="nakliye"?"garaj":k,lv:1};delete S.biz}
@@ -498,7 +498,7 @@ function yeniTur(){S.seen=S.day;S.sale=false;S.ignored=false;S.news="";S.rented=
  if(yeni){S.news=`Yeni rakip: ${yeni.ad}`;card={t:"Yeni rakip",lines:[`${yeni.ad} açıldı.`,"Müşteri artık daha çok yere bölünüyor."],btns:[{t:"Tamam",fn:()=>{}}]}}
  else if(activeRivals().length&&S.day>=3&&Math.random()<(S.staff?.2:.4)){const r=activeRivals()[rnd(activeRivals().length)];card={t:`${r.ad} indirime girdi`,lines:["Nasıl karşılık vereceksin?"],btns:[
   {t:"Ben de indireyim",sub:"Fiyat %10 düşer, müşteri sende kalır",fn:()=>{S.sale=true}},{t:"Fiyatımı koru",sub:"Müşterinin bir kısmı ona gider",fn:()=>{S.ignored=true}}]}}}
-function city(){sync();yetkiliAl();msgT=0;card=null;drag=null;auto=false;C={phase:"city",mood:100,in:1};cam??={x:180,y:246};
+function city(){sync();yetkiliAl();msgT=0;card=null;drag=null;auto=false;C={phase:"city",mood:100,in:1};ZM=clamp(S.zm||1,.5,1.3);cam??={x:180,y:246};
  if(S.bankrupt){iflas();return}
  if(S.seen!==S.day)yeniTur();else if(!S.jobs)S.jobs=isler();
  if(!S.work)startStaff();save()}
@@ -1023,11 +1023,11 @@ function karo(i,j){const key=ROT+"|"+i+","+j;let c=ZC.get(key);if(c){ZC.delete(k
     if(sea(gx+1,gy)){const P=(u,v)=>{[u,v]=RL(u,v);return[a+(u-v)*TW/2,b+(u+v)*TH/2]};poly([P(.12,-.5),P(.5,-.5),P(.5,.5),P(.12,.5)],"#9d978a");cizgi(...P(.5,-.5),...P(.5,.5),"#d5cfbf",2.5);for(let v=-.4;v<.5;v+=.3){const q=P(.4,v);el(q[0],q[1],2,1.4,"#4b4f55")}}}}
   cam=eski});
  ZC.set(key,c);if(ZC.size>18)ZC.delete(ZC.keys().next().value);return c}
-function zeminCiz(now){x.fillStyle="#647152";x.fillRect(0,0,360,640);
- for(let i=Math.floor(-cam.x/PB);i<=Math.floor((360-cam.x)/PB);i++)for(let j=Math.floor(-cam.y/PB);j<=Math.floor((640-cam.y)/PB);j++)
+function zeminCiz(now){x.fillStyle="#647152";x.fillRect(-400,-700,1160,2040);const X0=180-180/ZM,X1=180+180/ZM,Y0=320-320/ZM,Y1=320+320/ZM;
+ for(let i=Math.floor((X0-cam.x)/PB);i<=Math.floor((X1-cam.x)/PB);i++)for(let j=Math.floor((Y0-cam.y)/PB);j<=Math.floor((Y1-cam.y)/PB);j++)
   x.drawImage(karo(i,j),Math.round((cam.x+i*PB)*RES)/RES,Math.round((cam.y+j*PB)*RES)/RES,PB+.5,PB+.5);
- for(let gx=7;gx<13;gx++)for(let gy=-16;gy<26;gy++){if(!sea(gx,gy))continue;const{a,b}=iso(gx,gy);if(a<-40||a>400||b<-20||b>660)continue;for(let i=0;i<3;i++){const w=Math.sin(now*1.3+gx*2+gy+i*2);rr(a-22+i*16+w*4,b-7+i*6,9+w*3,1,`rgba(220,240,250,${.16+w*.1})`,0)}}}
-function things(){const L=[],used=new Set();const gorunur=(gx,gy)=>{const{a,b}=iso(gx,gy);return a>-170&&a<530&&b>-60&&b<820};
+ for(let gx=7;gx<13;gx++)for(let gy=-16;gy<26;gy++){if(!sea(gx,gy))continue;const{a,b}=iso(gx,gy);if(a<X0-40||a>X1+40||b<Y0-20||b>Y1+20)continue;for(let i=0;i<3;i++){const w=Math.sin(now*1.3+gx*2+gy+i*2);rr(a-22+i*16+w*4,b-7+i*6,9+w*3,1,`rgba(220,240,250,${.16+w*.1})`,0)}}}
+function things(){const L=[],used=new Set();const gorunur=(gx,gy)=>{const{a,b}=iso(gx,gy);const E_=1/ZM-1;return a>-170-180*E_&&a<530+180*E_&&b>-60-320*E_&&b<820+320*E_};
  const add=(g,o)=>{used.add(g[0]+","+g[1]);if(gorunur(...g))L.push({gx:g[0],gy:g[1],...o})};
  add([2,2],{id:"mine",ad:S.name||"Bakkal",c:S.up.market?"#3f7d6b":"#c2915c",z:S.up.market?46:32,w:70,awn:S.up.market?"#c9992f":"#9c4239",me:true});
  for(const k of acikArsa()){if(S.merkezG&&ARSALAR[k][0]===S.merkezG[0]&&ARSALAR[k][1]===S.merkezG[1])continue;const p=S.plots?.[k];if(p){const T=TIP[p.t],G=grupBul(k);if(G.length>1){const lv=Math.max(...G.map(j=>S.plots[j].lv));
@@ -1093,7 +1093,8 @@ function drawThing(o){const{a,b}=iso(o.gx,o.gy);if(a<-120||a>480||b<-20||b>760)r
  if(o.ad&&o.tab>0)tabelaCiz(o.adT||o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.tab);else if(o.ad)sign(o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.id==="mine"?"#8a6a2eee":o.me?"#1f5c48ee":"#6e3432ee")}
 const GO={a:118,b:580,w:124,h:52},JOB={a:8,b:580,w:104,h:52},HELP={a:248,b:580,w:104,h:52},PEN={a:292,b:12,w:58,h:26};
 function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();cam??={x:180,y:246};
- {zeminCiz(now);
+ x.save();x.translate(180,320);x.scale(ZM,ZM);x.translate(-180,-320);
+  {zeminCiz(now);
  {const p=iso(9,1.5+Math.sin(now*.12)*1.5);el(p.a,p.b+6,34,9,"#0002");poly([[p.a-30,p.b-4],[p.a+30,p.b+8],[p.a+22,p.b+18],[p.a-26,p.b+6]],"#6b332f");box(p.a-6,p.b-4,26,13,9,"#345f85");box(p.a+12,p.b+2,18,9,15,"#d9d5cb")}
  const mover=[];
  for(let i=0;i<3;i++){const k=(now*.06+i/3)%1,gx=-3+k*11,p=iso(gx,3+(i%2?.18:-.18));mover.push({s:dz(gx,3),d:()=>truck(p.a,p.b,.5,["#7d8a94","#3d6689","#4e6d57"][i])})}
@@ -1104,12 +1105,13 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  for(const q of gemiler()){const p=iso(q.gx,q.gy);mover.push({s:dz(q.gx,q.gy),d:()=>{gemiCiz(p.a,p.b,q.g.tip);if(q.g.yol){rr(p.a-20,p.b-52,40,13,"#1c242dee",6);tx(`${Math.ceil(q.g.yol.left)} sn`,p.a,p.b-45,9,"#e0bd75")}}})}
  const T_=things();mover.push(...bolgeTabelalari());for(const o of T_)if(o.dev&&o.k===o.grup.slice().sort()[0])mover.push({s:999,d:()=>devTabela(o)});
  [...T_.map(o=>({s:dz(o.gx,o.gy),d:()=>drawThing(o)})),...mover].sort((p,q)=>p.s-q.s).forEach(m=>m.d());
- {const g=gece();if(g>0){x.fillStyle=`rgba(6,12,38,${.62*g})`;x.fillRect(0,0,360,640);
+ {const g=gece();if(g>0){x.fillStyle=`rgba(6,12,38,${.62*g})`;x.fillRect(-400,-700,1160,2040);
   x.save();x.globalCompositeOperation="lighter";
   const isik=(a,b,rad,renk)=>{const gr=x.createRadialGradient(a,b,0,a,b,rad);gr.addColorStop(0,`rgba(${renk},${.55*g})`);gr.addColorStop(1,`rgba(${renk},0)`);x.fillStyle=gr;x.fillRect(a-rad,b-rad,rad*2,rad*2)};
   for(const o of things()){if(o.lot||o.id==="bos"||o.id==="park"||o.id==="portyeri"||o.id==="yapiyeri"||o.id==="kilit"||o.id==="tabela"||o.id==="parsel"&&o.v==null)continue;const c=iso(o.gx,o.gy);isik(c.a-9,c.b-8,13,"255,200,110");isik(c.a+11,c.b-12,13,"255,200,110");if(o.me||o.id==="mine"||o.id==="rakip")isik(c.a,c.b+4,30,"255,180,90")}
   for(const o of things())if(o.tab>=3){const c=iso(o.gx,o.gy);isik(c.a,c.b-o.z-30,28+o.tab*9,["","","","80,200,255","255,90,190","255,200,90","255,120,255"][o.tab])}
   x.restore()}}}
+ x.restore();
  {const q=risk().d;if(q){rr(RBTN.a,RBTN.b,RBTN.w,RBTN.h,q===2?"#b3261e":"#8a6a2e",8);tx(q===2?"Risk: Yüksek":"Risk: Orta",RBTN.a+RBTN.w/2,RBTN.b+15,11,"#fff")}}
  rr(ROTB.a,ROTB.b,ROTB.w,ROTB.h,"#1a222bee",8);tx("⟳ Çevir",ROTB.a+ROTB.w/2,ROTB.b+14,11,"#9cc4ff");
  rr(MBTN.a,MBTN.b,MBTN.w,MBTN.h,"#1a222bee",8);tx(muzikAcik?"♪ Açık":"♪ Kapalı",MBTN.a+MBTN.w/2,MBTN.b+14,11,muzikAcik?"#e0bd75":"#8f9ba7");
@@ -1147,11 +1149,11 @@ function cityTap(p){
  if(!akt&&(p.y<84||p.y>572))return;
  pan={x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:false,akt}}
 const ptr=new Map();let twist=null;
-cv.addEventListener("pointerdown",e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===2&&C.phase==="city"){const[a_,b_]=[...ptr.values()];twist={a0:Math.atan2(b_.y-a_.y,b_.x-a_.x),done:false};pan=null}});
-cv.addEventListener("pointermove",e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(twist&&ptr.size>=2&&!twist.done){const[a_,b_]=[...ptr.values()];let d_=Math.atan2(b_.y-a_.y,b_.x-a_.x)-twist.a0;while(d_>Math.PI)d_-=2*Math.PI;while(d_<-Math.PI)d_+=2*Math.PI;if(Math.abs(d_)>.5){twist.done=true;donder(d_>0?1:-1)}}});
+cv.addEventListener("pointerdown",e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===2&&C.phase==="city"){const[a_,b_]=[...ptr.values()];twist={a0:Math.atan2(b_.y-a_.y,b_.x-a_.x),done:false,d0:Math.hypot(b_.x-a_.x,b_.y-a_.y),z0:ZM};pan=null}});
+cv.addEventListener("pointermove",e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(twist&&ptr.size>=2){const[a_,b_]=[...ptr.values()];if(twist.d0>20)ZM=clamp(twist.z0*Math.hypot(b_.x-a_.x,b_.y-a_.y)/twist.d0,.5,1.3);}if(twist&&ptr.size>=2&&!twist.done){const[a_,b_]=[...ptr.values()];let d_=Math.atan2(b_.y-a_.y,b_.x-a_.x)-twist.a0;while(d_>Math.PI)d_-=2*Math.PI;while(d_<-Math.PI)d_+=2*Math.PI;if(Math.abs(d_)>.5){twist.done=true;donder(d_>0?1:-1)}}});
 const ptrSon=e=>{ptr.delete(e.pointerId);if(ptr.size<2)twist=null};cv.addEventListener("pointerup",ptrSon);cv.addEventListener("pointercancel",ptrSon);
-cv.addEventListener("pointermove",e=>{if(!pan||C.phase!=="city")return;const p=pos(e),dx=p.x-pan.x,dy=p.y-pan.y;if(Math.hypot(dx,dy)>8)pan.moved=true;if(pan.moved){cam.x=pan.cx+dx;cam.y=pan.cy+dy;kamSinir()}});
-cv.addEventListener("pointerup",e=>{const q=pan;pan=null;if(!q||q.moved||C.phase!=="city"||card)return;const p=pos(e);if(q.akt){q.akt();return}
+cv.addEventListener("pointermove",e=>{if(!pan||C.phase!=="city")return;const p=pos(e),dx=(p.x-pan.x)/ZM,dy=(p.y-pan.y)/ZM;if(Math.hypot(dx*ZM,dy*ZM)>8)pan.moved=true;if(pan.moved){cam.x=pan.cx+dx;cam.y=pan.cy+dy;kamSinir()}});
+cv.addEventListener("pointerup",e=>{const q=pan;pan=null;if(!q||q.moved||C.phase!=="city"||card)return;if(q.akt){q.akt();return}const p=(p0=>({x:180+(p0.x-180)/ZM,y:320+(p0.y-320)/ZM}))(pos(e));
  let hit=things().filter(o=>{if(o.id==="bos")return false;if(o.id==="park")return false;const c=iso(o.gx,o.gy);if(o.id==="yapi"||o.id==="yapiyeri"){const big=!!o.m.kare;return Math.abs(p.x-c.a)<(big?75:44)&&p.y>c.b-(big?60:o.z+20)&&p.y<c.b+(big?36:22)}if(o.id==="port"||o.id==="portyeri")return Math.abs(p.x-c.a)<(o.id==="port"?75:40)&&p.y>c.b-70&&p.y<c.b+38;if(o.id==="avm")return Math.abs(p.x-c.a)<75&&p.y>c.b-o.z-30&&p.y<c.b+36;return Math.abs(p.x-c.a)<(o.lot?44:40)&&p.y>c.b-(o.z||14)-(o.id==="ev"?18:38)&&p.y<c.b+26}).sort((a,b)=>oncelik(a)-oncelik(b)).pop();
  /* boş büyük yapı yeri yalnız kendi karosu ya da tabelasıyla seçilir */
  if(hit?.id==="yapiyeri"&&!hit.m.kare){const d=(p.x-cam.x)/(TW/2),u=(p.y-cam.y)/(TH/2),c=iso(hit.gx,hit.gy);
@@ -1266,7 +1268,7 @@ document.getElementById("pn").addEventListener("click",e=>{const b=e.target.clos
 document.getElementById("pn").addEventListener("change",e=>{const i=e.target.closest("input[data-k]");if(!i)return;const k=i.dataset.k,v=Math.round(+i.value);S.price??={};
  if(!v||v<1||v>9999||v===refF(k))delete S.price[k];else S.price[k]=v;save();const y=document.getElementById("pnic").scrollTop;panelCiz();document.getElementById("pnic").scrollTop=y});
 /* çıkınca oyun durur ve kaydedilir; dönünce "Devam et" ile kaldığın yerden sürer */
-function kaydet(){if(C.phase!=="city"||!S.name)return;if(cam){S.cam={x:cam.x,y:cam.y};S.rot=ROT}save()}
+function kaydet(){if(C.phase!=="city"||!S.name)return;if(cam){S.cam={x:cam.x,y:cam.y};S.zm=ZM;S.rot=ROT}save()}
 function cik(){if(!S.name||C.phase==="name")return;durdu=true;drag=null;cut=null;pour=false;pan=null;kaydet()}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cik()});
 addEventListener("pagehide",cik);
