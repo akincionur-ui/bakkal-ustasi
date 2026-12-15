@@ -422,7 +422,7 @@ function loop_(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=no
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="4.10";
+const SURUM="5.0";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -686,6 +686,7 @@ function olayAc(){const keys=Object.keys(S.plots),mallar=isletme().filter(malli)
 function heyecanTick(d){if(C.phase!=="city"||PNL||!d||S.bankrupt)return;
  if(card){if(card.guncelle){card.sure-=d;card.guncelle(d)}return}
  if(S.rapor){raporKart();return}
+ if(S.macRapor){const q=S.macRapor;S.macRapor=null;card={t:q.t,lines:q.lines,btns:[{t:"Tamam",fn:()=>{}}]};beep(660,.4);return}
  if(yarisKontrol()||sehirKontrol()||yapiKontrol())return;
  const H=(S.h??={boss:150,ihale:120,olay:75});
  /* holding ancak sen büyüyünce sahneye çıkar */
@@ -795,7 +796,7 @@ const YAPILAR=[
  {id:"stadyum",ad:"Stadyum",g:[-1.5,6.5],kare:[[-2,6],[-1,6],[-2,7],[-1,7]],sermaye:10000000,f:8000000,gelir:420000},
  {id:"havalimani",ad:"Havalimanı",g:[-5.5,.5],kare:[[-6,0],[-5,0],[-6,1],[-5,1]],sermaye:40000000,f:30000000,gelir:1500000}];
 const yapiAcik=m=>!!S.yapiAcik?.[m.id],yapiVar=m=>!!S.yapi?.[m.id];
-const yapiGeliri=()=>YAPILAR.reduce((t,m)=>t+(yapiVar(m)?m.gelir+(m.id==="merkez"?100000*((S.merkezLv||1)-1):0):0),0);
+const yapiGeliri=()=>YAPILAR.reduce((t,m)=>t+(yapiVar(m)?m.gelir+(m.id==="merkez"?100000*((S.merkezLv||1)-1):0)+(m.id==="stadyum"?150000*((S.stadLv||1)-1):0):0),0);
 const yapiDeger=()=>YAPILAR.reduce((t,m)=>t+(yapiVar(m)?m.f*.6:0),0);
 const sartSaglandi=m=>(m.bina?benimSayi()>=m.bina:true)&&(m.sermaye?sermaye()>=m.sermaye:true);
 const sartDurum=m=>m.bina&&m.sermaye?`${Math.min(benimSayi(),m.bina)}/${m.bina} bina · %${Math.max(0,Math.min(99,Math.floor(sermaye()/m.sermaye*100)))}`:m.bina?`${Math.min(benimSayi(),m.bina)}/${m.bina} bina`:`%${Math.max(0,Math.min(99,Math.floor(sermaye()/m.sermaye*100)))}`;
@@ -806,13 +807,34 @@ function yapiKontrol(){const m=YAPILAR.find(m=>!yapiAcik(m)&&sartSaglandi(m));if
 const merkezDugme=k=>{const m=YAPILAR.find(q=>q.id==="merkez");return{c:"#2b6f9c",t:`Holding Merkezi kur · ${tl(m.f)}`,sub:need(m.f)||"Dev kule burada yükselir",ok:S.money>=m.f,fn:()=>{S.money-=m.f;(S.yapi??={}).merkez=true;S.merkezG=ARSALAR[k].slice();S.news="Holding Merkezi yükseliyor!";beep(990,.4)}}};
 function yapiKart(m){if(m.id==="merkez"&&yapiAcik(m)&&!yapiVar(m)){card={t:m.ad,lines:["Kulenin yerini sen seç.","Haritada istediğin boş arsaya dokun, 'Holding Merkezi kur' de.",`Kurulum ${tl(m.f)}.`],btns:[close]};return}
  if(yapiVar(m)&&m.id==="merkez"){const L=S.merkezLv||1,c=[0,3000000,8000000][L];card={t:`${S.name} Holding · merkez`,lines:[`Her gün ${tl(m.gelir+100000*(L-1))} kazandırıyor.`,L<3?["Meydan ve çeşme yapılabilir.","Park, heliport ve anıt yapılabilir."][L-1]:"Merkez tamamlandı."],btns:[...(L<3?[{c:"#8a6427",t:`${["Meydanı yap","Çevreyi tamamla"][L-1]} · ${tl(c)}`,sub:need(c)||"Gelir artar, merkez güzelleşir",ok:S.money>=c,fn:()=>{S.money-=c;S.merkezLv=L+1;S.news="Holding merkezi güzelleşti!";beep(990,.3)}}]:[]),close]};return}
+ if(yapiVar(m)&&m.id==="stadyum"){stadKart();return}
  if(yapiVar(m)){card={t:m.ad,lines:[`Her gün ${tl(m.gelir)} kazandırıyor.`],btns:[close]};return}
  if(!yapiAcik(m)){card={t:`${m.ad} · kilitli`,lines:[sartYazi(m),`Açılınca: ${tl(m.f)}, günlük ${tl(m.gelir)}.`],btns:[close]};return}
  card={t:m.ad,lines:["Tek seferlik büyük yatırım.",`Her gün ${tl(m.gelir)} kazandırır.`],btns:[{c:"#8a6427",t:`Kur · ${tl(m.f)}`,sub:need(m.f)||"Tapu senin",ok:S.money>=m.f,fn:()=>{S.money-=m.f;(S.yapi??={})[m.id]=true;S.news=`${m.ad} hizmete girdi!`;beep(990,.3)}},...krediDugme(m.f),close]}}
+
+/* ---------- stadyum, şehir takımı, maç günü ---------- */
+const STAD=[{k:8000,f:0},{k:15000,f:6000000},{k:28000,f:15000000},{k:45000,f:40000000},{k:70000,f:90000000}];
+const stadLv=()=>S.stadLv||1,stadKap=()=>STAD[stadLv()-1].k;
+const takim=()=>S.takim??={ad:`${S.name||"Şehir"} Spor`,guc:20,o:0,g:0,b:0,son:null};
+const STADM=YAPILAR.find(q=>q.id==="stadyum"),CEVRE={kafe:60000,pastane:50000,kasap:40000,giyim:70000,firin:30000,manav:30000};
+function stadCevre(){let n=0,b=0;const g=STADM.g;for(const k in S.plots||{}){const p=S.plots[k],A=ARSALAR[k];if(!A||!CEVRE[p.t])continue;if(Math.hypot(A[0]-g[0],A[1]-g[1])<=4){n++;b+=CEVRE[p.t]*(p.lv||1)}}return{n,b:Math.round(b*Math.sqrt(stadKap()/8000))}}
+const biletFiyat=()=>120+takim().guc*3;
+function macOyna(gun){if(!yapiVar(STADM)||gun%7)return;const T=takim(),p=Math.max(.2,Math.min(.9,.2+T.guc/130)),r=Math.random(),son=r<p?"G":r<p+.2*(1-p)?"B":"M";
+ const a=son==="G"?1+Math.floor(Math.random()*3)+(Math.random()<.2?1:0):son==="B"?Math.floor(Math.random()*3):Math.floor(Math.random()*2),b=son==="G"?Math.floor(Math.random()*a):son==="B"?a:a+1+Math.floor(Math.random()*2);
+ const dol=Math.max(.4,Math.min(1,.45+T.guc/200+(T.son==="G"?.1:T.son==="M"?-.05:0))),seyirci=Math.round(stadKap()*dol),bilet=seyirci*biletFiyat(),C=stadCevre(),cevre=Math.round(C.b*dol),topl=bilet+cevre;
+ S.money+=topl;T.o++;if(son==="G")T.g++;else if(son==="B")T.b++;T.son=son;T.para=(T.para||0)+topl;
+ const sk=`${T.ad} ${a} - ${b} Rakip`;
+ S.macRapor={t:"MAÇ GÜNÜ",lines:[sk,son==="G"?"Şehir sevinçten çıldırdı!":son==="B"?"Beraberlik, taraftar kararsız.":"Yenildik, ama taraftar yanımızda.",`Seyirci: ${seyirci.toLocaleString("tr-TR")} kişi`,`Bilet geliri: ${tl(bilet)}`,C.n?`Çevre kafe ve dükkânlar (${C.n}): ${tl(cevre)}`:"Çevrene kafe, pastane kurarsan maç günü daha çok kazanırsın."]};
+ S.news=`Maç günü: ${a}-${b} · +${tl(topl)}`}
+function stadKart(){const T=takim(),L=stadLv(),C=stadCevre(),nx=STAD[L];
+ card={t:`${T.ad} · Stadyum`,iki:true,lines:[`Seviye ${L}/5 · ${stadKap().toLocaleString("tr-TR")} kişilik`,`Takım gücü ${T.guc}/100 · ${T.o} maç: ${T.g} G ${T.b} B ${T.o-T.g-T.b} M`,`Çevrede ${C.n} kafe/dükkân · maç başı +${tl(C.b)}`,"Maç her 7. günün sonunda oynanır."],
+ btns:[...(nx?[{c:"#8a6427",t:`Stadyumu genişlet · ${tl(nx.f)}`,sub:need(nx.f)||`${nx.k.toLocaleString("tr-TR")} kişilik, günlük gelir artar`,ok:S.money>=nx.f,fn:()=>{S.money-=nx.f;S.stadLv=L+1;S.news="Stadyum genişledi!";beep(990,.3);stadKart();return"yeni-kart"}}]:[]),
+  ...(T.guc<100?(()=>{const c=500000+T.guc*50000;return[{c:"#2b6f9c",t:`Takıma yatırım · ${tl(c)}`,sub:need(c)||"Güç +5, maçı kazanma şansı artar",ok:S.money>=c,fn:()=>{S.money-=c;T.guc=Math.min(100,T.guc+5);S.news="Takıma yeni transferler geldi!";beep(880,.3);stadKart();return"yeni-kart"}}]})():[]),
+  {t:"Takım adını değiştir",fn:()=>{adSor("Takımın adı ne?",T.ad,v=>{if(v)T.ad=v;save();stadKart()});return"yeni-kart"}},close]}}
 const SBTN={a:110,b:128,w:174,h:30};
 const siradaki=()=>YAPILAR.find(m=>!yapiVar(m));
 function ucak(a,b,k){el(a+4,b+22*k,24*k,6*k,"#0c120e40");poly([[a-30*k,b+4*k],[a+26*k,b-10*k],[a+32*k,b-6*k],[a-24*k,b+10*k]],"#eef1f4");poly([[a-4*k,b-2*k],[a-20*k,b-18*k],[a-12*k,b-19*k],[a+10*k,b-6*k]],"#c9d2da");poly([[a-4*k,b+3*k],[a+4*k,b+22*k],[a+12*k,b+20*k],[a+10*k,b-1*k]],"#dfe4e9");poly([[a-28*k,b+4*k],[a-33*k,b-10*k],[a-26*k,b-9*k],[a-20*k,b+2*k]],"#c0392b")}
-function yapiSprite(m){const MK=m.id==="merkez";return sprite("yapi"+m.id+(MK?S.merkezLv||1:""),MK?380:260,MK?560:210,MK?190:130,MK?490:140,()=>{const r=tohum(517);
+function yapiSprite(m){const MK=m.id==="merkez";return sprite("yapi"+m.id+(MK?S.merkezLv||1:m.id==="stadyum"?"L"+(S.stadLv||1):""),MK?380:260,MK?560:210,MK?190:130,MK?490:140,()=>{const r=tohum(517);
  if(m.id==="pazar"){diamond(0,0,78,40,"#b7ad98");for(const[u,v,c]of[[-18,-6,"#b3413a"],[4,-16,"#3f6b4a"],[-2,4,"#35628c"],[20,-4,"#c9992f"]]){box(u,v,18,9,8,"#8a6a4a","#a98a63");poly([[u-13,v-14],[u,v-21],[u+13,v-14],[u,v-8]],c);poly([[u-7,v-17],[u,v-21],[u+7,v-17],[u,v-13]],"#e8e2d6");cizgi(u-11,v-13,u-11,v-3,"#3a4046",1);cizgi(u+11,v-13,u+11,v-3,"#3a4046",1)}}
  else if(m.id==="benzin"){diamond(0,0,80,41,"#8b8a86");box(-18,-8,22,11,20,"#d9d5cb","#eceae4");for(const u of[2,20]){box(u,8-u*.2,6,3,13,"#c0392b")}for(const[u,v]of[[-4,6],[30,2]])cizgi(u,v,u,v-28,"#c9d4dc",2.5);poly([[-12,-22],[14,-36],[40,-24],[14,-10]],"#c0392b");poly([[-12,-22],[14,-10],[14,-5],[-12,-17]],"#8f2b22");poly([[14,-10],[40,-24],[40,-19],[14,-5]],"#e0574a")}
  else if(m.id==="merkez"){const L=S.merkezLv||1;diamond(0,0,168,84,"#c4bdad");diamond(0,0,150,75,"#d9d3c4");
@@ -826,7 +848,11 @@ function yapiSprite(m){const MK=m.id==="merkez";return sprite("yapi"+m.id+(MK?S.
   if(L>=3){el(0,-370,14,7,"#3a4046");rr(-3,-374,6,3,"#e8c84a",0)}
   cizgi(0,-366,0,-428,"#9aa4ac",2.4);el(0,-430,2.6,2.6,"#e04b3a");vitrin(96,"#2f5d8c")}
  else if(m.id==="hastane"){golge(66,58);govde(66,58,"#e9ebee");pencereler(66,58,r,14);duzCati(66,58,"#e9ebee",r);vitrin(66,"#2f5d8c");rr(-13,-82,26,26,"#fff",4);rr(-4,-79,8,20,"#d33b33",0);rr(-10,-73,20,8,"#d33b33",0)}
- else if(m.id==="stadyum"){diamond(0,0,168,84,"#9a968d");el(0,-4,72,36,"#6d7883");el(0,-16,72,36,"#c9ced4");el(0,-16,62,30,"#8b4d45");el(0,-14,50,23,"#3f7d46");cizgi(0,-36,0,8,"#e8efe8",1);el(0,-14,11,5,"#e8efe8");el(0,-14,9.5,4,"#3f7d46");for(const[u,v]of[[-62,-24],[62,-24],[-28,-44],[34,8]]){cizgi(u,v,u,v-30,"#dde3e8",2);rr(u-7,v-36,14,7,"#fff2b0",2)}}
+ else if(m.id==="stadyum"){diamond(0,0,168,84,"#9a968d");el(0,-4,72,36,"#6d7883");el(0,-16,72,36,"#c9ced4");el(0,-16,62,30,"#8b4d45");el(0,-14,50,23,"#3f7d46");cizgi(0,-36,0,8,"#e8efe8",1);el(0,-14,11,5,"#e8efe8");el(0,-14,9.5,4,"#3f7d46");for(const[u,v]of[[-62,-24],[62,-24],[-28,-44],[34,8]]){cizgi(u,v,u,v-30,"#dde3e8",2);rr(u-7,v-36,14,7,"#fff2b0",2)}
+  const SL=S.stadLv||1;if(SL>=2)for(const[u,v]of[[-62,-24],[62,-24],[-28,-44],[34,8]]){cizgi(u,v-30,u,v-44,"#dde3e8",2);rr(u-8,v-50,16,7,"#fffbd0",2)}
+  if(SL>=3)for(let i=0;i<14;i++){const q=i/14*Math.PI*2;rr(Math.cos(q)*70-3,-16+Math.sin(q)*35-2,6,4,i%2?"#c0392b":"#f2c94c",1)}
+  if(SL>=4){let q0=null;for(let i=0;i<=24;i++){const q=i/24*Math.PI*2,pt=[Math.cos(q)*68,-34+Math.sin(q)*34];if(q0)cizgi(q0[0],q0[1],pt[0],pt[1],"#e6ebef",3.2);q0=pt}}
+  if(SL>=5){cizgi(0,-40,0,-72,"#dde3e8",2);poly([[0,-72],[22,-67],[0,-60]],"#c0392b")}}
  else{diamond(0,0,168,84,"#77766f");poly([[-78,6],[-40,24],[62,-27],[24,-42]],"#3f4349");cizgi(-59,15,43,-34,"#e8e4d8",2);box(26,14,44,22,24,"#cfd8df","#e9eef2");box(50,2,12,6,50,"#b8c2ca","#5f7f92");rr(42,-56,18,10,"#35546b",3);ucak(-18,-8,1);ucak(14,30,.6)}})}
 /* iflas: kasa üç tur eksideyse ya da çok battıysa */
 function kontrol(){if(S.money<0){S.red=(S.red||0)+1;S.news=`Kasa ekside! ${Math.max(0,5-S.red)} gün içinde toparlamazsan iflas.`}else S.red=0;
@@ -875,7 +901,7 @@ const sorumlu=p=>!!(p.eleman||S.crew?.genel||(S.staff&&S.yetki));
 function yetkiliAl(){for(const p of Object.values(S.plots||{}))if(malli(p)&&sorumlu(p)&&stokGun(p)<=1){const f=malAl(p);if(f&&S.gun)S.gun.oto=(S.gun.oto||0)+f}}
 function gunSonu(){yetkiliAl();if(S.port)S.port.sip=[0,1,2].map(siparisUret);
  const ham=bizNet(),g=gider(),G=S.gun;S.money+=ham-g;const risk=gunRiski();krediOde();const biz=ham-(G.oto||0);S.last={sales:G.sales,mal:G.mal,biz:biz+risk,net:G.sales+G.extra-G.mal+biz+risk-g};
- if(S.debt>0&&S.day>=DAYS)S.debt+=100;const gun=S.day;S.day++;S.saat=0;S.gun={sales:0,mal:0,extra:0};expire();if(S.staff)S.expired={};kontrol();return{biz,g,gun,net:S.last.net}}
+ if(S.debt>0&&S.day>=DAYS)S.debt+=100;const gun=S.day;macOyna(gun);S.day++;S.saat=0;S.gun={sales:0,mal:0,extra:0};expire();if(S.staff)S.expired={};kontrol();return{biz,g,gun,net:S.last.net}}
 /* tezgâhtar çalıştıkça öğrenir; 8 vardiyada (1 gün) usta olur, o zaman sipariş yetkisi verilebilir */
 const USTA=8;let sadeceSiparis=false;
 const tecrube=()=>Math.min(USTA,S.tec||0);
