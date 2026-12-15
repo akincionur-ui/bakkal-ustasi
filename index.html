@@ -388,7 +388,7 @@ let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000)
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="3.5";
+const SURUM="3.6";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -441,7 +441,7 @@ const RIVALS=[{ad:"Köşe Market",g:[2,4],gun:1,c:"#5b7ea8"},{ad:"Ucuzluk Pazar�
 const rakipAcik=r=>r.semt?semtAcik(r.semt):S.day>=r.gun;
 const activeRivals=()=>RIVALS.filter(r=>rakipAcik(r)&&!S.alinan?.[r.ad]);
 const isletme=t=>Object.values(S.plots||{}).filter(p=>!t||p.t===t);
-const share=()=>Math.round(clamp(50+(S.rep-(S.rp??62))*.8+(S.up.market?12:0)+8*isletme("sube").length+(S.sale?15:0)-(S.ignored?15:0)-8*(activeRivals().length-1)+(S.semt?26:0)+14*Object.keys(S.semtler||{}).length+clamp((1-fiyatEndeksi())*60,-15,15)-Math.min(16,2*demirSayi())-(S.demirKazandi?10:0),15,85));
+const share=()=>Math.round(clamp(50+(S.rep-(S.rp??62))*.8+(S.up.market?12:0)+8*isletme("sube").length+(S.sale?15:0)-(S.ignored?15:0)-8*(activeRivals().length-1)+(S.semt?26:0)+14*Object.keys(S.semtler||{}).length+clamp((1-fiyatEndeksi())*60,-15,15)-Math.min(30,3*demirSayi())-(S.fiyatSavasi>=S.day?10:0)-(S.demirKazandi?10:0),15,85));
 const unvan=()=>{const n=isletme().filter(p=>p.t!=="depo").length;return n>=7?"Holding":n>=4?"Şirketler grubu":n>=2?"Yerel zincir":S.up.market?"Market":"Bakkal"};
 let card=null,auto=false,cam=null,pan=null;
 function sync(){for(const k in ARSALAR)if(k[0]==="Z")delete ARSALAR[k];Object.assign(ARSALAR,S.ozel||{});S.harita=null;S.rp??=62;S.plots??={};S.taken??={};S.trips??=[];S.evler??={};S.alinan??={};S.ret??={};if(typeof S.red!=="number")S.red=0;S.trade??={n:0,p:9000,cost:0};S.saat??=0;S.gun??={sales:0,mal:0,extra:0};S.crew??={};S.price??={};S.kiralik??={};
@@ -577,18 +577,18 @@ const demirSayi=()=>Object.values(S.taken||{}).filter(v=>v==="d").length;
 const devirBedeli=()=>150000+25000*demirSayi();
 const bosArsa=()=>acikArsa().filter(k=>!S.plots[k]&&!S.taken[k]&&!ozelMi(k));
 const sigortaUcreti=()=>500+300*isletme().length+(Object.keys(S.avm||{}).length+(S.port?1:0))*3000;
-const gunCarpani=()=>(S.grev===S.day?0:1)*(S.bayram===S.day?1.5:1);
+const gunCarpani=()=>(S.fiyatSavasi>=S.day?.75:1)*(S.grev===S.day?0:1)*(S.bayram===S.day?1.5:1);
 function yarisKontrol(){if(!S.kazandi&&benimSayi()>=YARIS){S.kazandi=true;S.money+=5000000;card={t:"ŞEHRİN PATRONU SENSİN!",lines:[`Şehirde ${YARIS} arsaya ulaştın.`,`${BOSS} geri çekiliyor.`,"Ödül: 5.000.000 TL"],btns:[{t:"Devam et",fn:()=>{}}]};beep(990,.5);return true}
  if(!S.kazandi&&!S.demirKazandi&&demirSayi()>=YARIS){S.demirKazandi=true;card={t:`${BOSS} öne geçti!`,lines:["Şehrin yarısı artık onun.","Müşterin azaldı.","Arsalarını devralarak geri al."],btns:[{t:"Daha bitmedi",fn:()=>{}}]};beep(120,.5);return true}
  if(S.demirKazandi&&demirSayi()<YARIS-2)S.demirKazandi=false;return false}
-function bossHamle(){const b=bosArsa();if(!b.length||S.kazandi)return;const k=b[rnd(b.length)];S.taken[k]="d";S.news=`${BOSS} bir arsa daha kaptı!`;beep(150,.4);save();
+function bossHamle(){const b=bosArsa();if(!b.length||S.kazandi)return;const komsu=b.filter(k=>Object.keys(S.plots).some(j=>Math.abs(ARSALAR[j][0]-ARSALAR[k][0])+Math.abs(ARSALAR[j][1]-ARSALAR[k][1])<=2)),k=(komsu.length&&Math.random()<.7?komsu:b)[rnd((komsu.length&&Math.random()<.7?komsu:b).length)];S.taken[k]="d";if(demirSayi()>=3&&Math.random()<.3&&!(S.fiyatSavasi>=S.day)){S.fiyatSavasi=S.day+2;S.news=`${BOSS} fiyat savaşı başlattı!`}else S.news=`${BOSS} bir arsa daha kaptı!`;beep(150,.4);save();
  card={t:`${BOSS} hamle yaptı`,lines:["Bir arsaya daha bina dikti.",`Yarış: sen ${benimSayi()} · o ${demirSayi()} · hedef ${YARIS}`],btns:[{t:`Hemen devral · ${tl(devirBedeli())}`,sub:need(devirBedeli())||"Arsa boşalır",ok:S.money>=devirBedeli(),fn:()=>{S.money-=devirBedeli();delete S.taken[k];say("Arsayı geri aldın.")}},{t:"Sonra",fn:()=>{}}]}}
 /* ihale: kazanırsan tapulu hazır işletme, bırakırsan Demir'in olur */
-function ihaleAc(){const b=bosArsa();if(!b.length||S.money<100000)return false;const k=b[rnd(b.length)],tip=["kasap","giyim","elektronik","pastane","sube","kafe"][rnd(6)],limit=150000+rnd(13)*50000,I={teklif:100000,sende:false,sira:0};
+function ihaleAc(){const b=bosArsa();if(!b.length||S.money<100000)return false;const k=b[rnd(b.length)];S.ihaleYer={k,tip:null};const tip=["kasap","giyim","elektronik","pastane","sube","kafe"][rnd(6)],limit=150000+rnd(13)*50000;S.ihaleYer.tip=tip;{const[a_,b_]=odak(...ARSALAR[k]);cam={x:a_,y:b_-135};kamSinir()}const I={teklif:100000,sende:false,sira:0};
  const K={t:"BELEDİYE İHALESİ",ihale:true,sure:20,lines:[],btns:[]};
- const bitir=kazandi=>{if(kazandi){S.money-=I.teklif;S.plots[k]={t:tip,lv:2,own:true};card={t:"İhale senin!",lines:[`Tapulu ${TIP[tip].ad} (seviye 2) aldın.`,`Ödediğin: ${tl(I.teklif)}`],btns:[{t:"Harika",fn:()=>{}}]};beep(990,.3)}
+ const bitir=kazandi=>{S.ihaleYer=null;if(kazandi){S.money-=I.teklif;S.plots[k]={t:tip,lv:2,own:true};card={t:"İhale senin!",lines:[`Tapulu ${TIP[tip].ad} (seviye 2) aldın.`,`Ödediğin: ${tl(I.teklif)}`],btns:[{t:"Harika",fn:()=>{}}]};beep(990,.3)}
    else{S.taken[k]="d";card={t:"İhaleyi kaçırdın",lines:[`Arsa ${BOSS}'e gitti.`],btns:[{t:"Tamam",fn:()=>{}}]};beep(150,.3)}save()};
- const yaz=()=>{K.lines=[`Satılık: tapulu ${TIP[tip].ad}, seviye 2`,`Teklif: ${tl(I.teklif)} · ${I.sende?"SENDE":BOSS+"'de"}`,`Kalan süre: ${Math.ceil(K.sure)} sn`];const y=I.teklif+50000;
+ const yaz=()=>{K.lines=["Haritada yukarıda işaretli arsa.",`Satılık: tapulu ${TIP[tip].ad}, seviye 2`,`Teklif: ${tl(I.teklif)} · ${I.sende?"SENDE":BOSS+"'de"}`,`Kalan süre: ${Math.ceil(K.sure)} sn`];const y=I.teklif+50000;
    K.btns=[{t:I.sende?"Teklif sende, bekle":`Artır: ${tl(y)}`,sub:I.sende?"":need(y)||"",ok:!I.sende&&S.money>=y,fn:()=>{I.teklif=y;I.sende=true;I.sira=1+Math.random()*2;K.sure=Math.max(K.sure,8);card=K;yaz();return"yeni-kart"}},
    {c:"#a23b32",t:"Çekil",sub:`Arsa ${BOSS}'e kalır`,fn:()=>{bitir(I.sende);return"yeni-kart"}}]};
  K.guncelle=d=>{if(I.sende){I.sira-=d;if(I.sira<=0&&I.teklif<limit){I.teklif+=50000;I.sende=false;K.sure=Math.max(K.sure,10);beep(300,.2)}}if(K.sure<=0){bitir(I.sende);return}yaz()};
@@ -628,7 +628,7 @@ function heyecanTick(d){if(C.phase!=="city"||PNL||!d||S.bankrupt)return;
   for(const k in S.taken)if(S.taken[k]==="d")delete S.taken[k]}
  const basladi=S.bossAktif;
  H.boss-=d;H.olay-=d;if(basladi)H.ihale-=d;
- if(basladi&&H.boss<=0){H.boss=benimSayi()>=8?110:160;bossHamle()}
+ if(basladi&&H.boss<=0){H.boss=benimSayi()>=8?45:75;bossHamle();if(Math.random()<.45&&demirSayi()>=2)bossHamle()}
  else if(basladi&&H.ihale<=0){H.ihale=ihaleAc()?200+rnd(100):30}
  else if(H.olay<=0){H.olay=olayAc()?110+rnd(80):30}}
 /* yan yana aynı işletmeler birleşir: tek dev iş yeri, bina başı +%15 (en çok +%45) */
@@ -935,7 +935,7 @@ function things(){const L=[],used=new Set();const gorunur=(gx,gy)=>{const{a,b}=i
  for(const k of acikArsa()){const p=S.plots?.[k];if(p){const T=TIP[p.t],G=grupBul(k);if(G.length>1){const lv=Math.max(...G.map(j=>S.plots[j].lv));
     add(ARSALAR[k],{id:"plot",k,t:p.t,dev:true,c:T.c,awn:T.awn,w:84,z:T.z+12+8*Math.min(3,G.length-1)+(lv-1)*8,me:true,grup:G,bos:G.some(j=>malli(S.plots[j])&&!stokGun(S.plots[j]))});continue}
    add(ARSALAR[k],{id:"plot",k,t:p.t,ad:`${T.ad}${p.lv>1?" "+p.lv:""}${malli(p)&&!stokGun(p)?" · MAL YOK":""}`,c:T.c,z:T.z+(p.lv-1)*(p.t==="ev"?15:12),w:70,awn:T.awn,me:true})}
-   else add(ARSALAR[k],S.taken?.[k]?(S.taken[k]==="d"?{id:"plot",k,ad:"Demir",c:"#6a3a40",z:42,w:68,awn:"#2c1a1d"}:{id:"plot",k,ad:"Rakip",c:"#7b6f78",z:24,w:66}):{id:"plot",k,lot:true})}
+   else add(ARSALAR[k],S.taken?.[k]?(S.taken[k]==="d"?{id:"plot",k,ad:"Demir",c:"#6a3a40",z:42,w:68,awn:"#2c1a1d"}:{id:"plot",k,ad:"Rakip",c:"#7b6f78",z:24,w:66}):S.ihaleYer?.k===k&&S.ihaleYer.tip?{id:"plot",k,t:S.ihaleYer.tip,ad:"İHALE · "+TIP[S.ihaleYer.tip].ad,c:TIP[S.ihaleYer.tip].c,awn:TIP[S.ihaleYer.tip].awn,z:TIP[S.ihaleYer.tip].z+12,w:70}:{id:"plot",k,lot:true})}
  for(const a of AVMLER)if(S.avm?.[a.id])add(a.g,{id:"avm",av:a.id,ad:`${S.name||""} AVM`,c:"#d8d2c4",z:40+S.avm[a.id].lv*16,w:150,me:true});
  add(LG,{id:S.port?"port":"portyeri",z:S.port?60:20,me:true});
  for(const m of YAPILAR)add(m.g,yapiVar(m)?{id:"yapi",m,z:m.id==="hastane"?84:50,ad:m.ad,me:true}:{id:"yapiyeri",m,z:20});
@@ -1032,20 +1032,21 @@ function cityTap(p){
  if(card){const i=card.btns.findIndex((q,i)=>inr(p,B(i)));if(i<0)return;const q=card.btns[i];if(q.ok===false){beep(150,.2);return}const old=card;card=null;const r=q.fn();beep(700,.1);
   if(r==="yeni"){save();askName();return}save();if(r==="ad")askName();else if(r==="yine")isletmeKart(old.k);else if(r==="nakliye")nakliyeKart();else if(r==="dukkan")dukkanKart();else if(r==="yeni-kart"){}
   return}
- if(rafBos()&&inr(p,DOLDUR)){doldur();return}
- if(inr(p,GO)){if(S.work&&!S.work.yari&&!S.work.staff)say("Dükkân çırakta.");else if(S.staff)dukkanKart();else{devral();morning()}return}
- if(inr(p,JOB)){nakliyeKart();return}
- if(inr(p,HELP)){elemanKart();return}
- if(inr(p,PEN)){openPanel();return}
- if(inr(p,HBTN)){haritaKart();return}
- if(inr(p,MBTN)){muzikDegis();return}
- if(siradaki()&&inr(p,SBTN)){const m=siradaki();yapiGoster(m);yapiKart(m);return}
- if(risk().d&&inr(p,RBTN)){riskKart();return}
- if(p.y<108||p.y>570)return;
- pan={x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:false}}
+ let akt=null;
+ if(rafBos()&&inr(p,DOLDUR))akt=()=>doldur();
+ else if(inr(p,GO))akt=()=>{if(S.work&&!S.work.yari&&!S.work.staff)say("Dükkân çırakta.");else if(S.staff)dukkanKart();else{devral();morning()}};
+ else if(inr(p,JOB))akt=()=>nakliyeKart();
+ else if(inr(p,HELP))akt=()=>elemanKart();
+ else if(inr(p,PEN))akt=()=>openPanel();
+ else if(inr(p,HBTN))akt=()=>haritaKart();
+ else if(inr(p,MBTN))akt=()=>muzikDegis();
+ else if(siradaki()&&inr(p,SBTN))akt=()=>{const m=siradaki();yapiGoster(m);yapiKart(m)};
+ else if(risk().d&&inr(p,RBTN))akt=()=>riskKart();
+ if(!akt&&(p.y<84||p.y>572))return;
+ pan={x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:false,akt}}
 cv.addEventListener("pointermove",e=>{if(!pan||C.phase!=="city")return;const p=pos(e),dx=p.x-pan.x,dy=p.y-pan.y;if(Math.hypot(dx,dy)>8)pan.moved=true;if(pan.moved){cam.x=pan.cx+dx;cam.y=pan.cy+dy;kamSinir()}});
-cv.addEventListener("pointerup",e=>{const q=pan;pan=null;if(!q||q.moved||C.phase!=="city"||card)return;const p=pos(e);
- let hit=things().filter(o=>{if(o.id==="bos")return false;if(o.id==="park")return false;const c=iso(o.gx,o.gy);if(o.id==="yapi"||o.id==="yapiyeri"){const big=!!o.m.kare;return Math.abs(p.x-c.a)<(big?75:44)&&p.y>c.b-(big?60:o.z+20)&&p.y<c.b+(big?36:22)}if(o.id==="port"||o.id==="portyeri")return Math.abs(p.x-c.a)<(o.id==="port"?75:40)&&p.y>c.b-70&&p.y<c.b+38;if(o.id==="avm")return Math.abs(p.x-c.a)<75&&p.y>c.b-o.z-30&&p.y<c.b+36;return Math.abs(p.x-c.a)<(o.lot?40:36)&&p.y>c.b-(o.z||14)-(o.id==="ev"?14:34)&&p.y<c.b+20}).sort((a,b)=>oncelik(a)-oncelik(b)).pop();
+cv.addEventListener("pointerup",e=>{const q=pan;pan=null;if(!q||q.moved||C.phase!=="city"||card)return;const p=pos(e);if(q.akt){q.akt();return}
+ let hit=things().filter(o=>{if(o.id==="bos")return false;if(o.id==="park")return false;const c=iso(o.gx,o.gy);if(o.id==="yapi"||o.id==="yapiyeri"){const big=!!o.m.kare;return Math.abs(p.x-c.a)<(big?75:44)&&p.y>c.b-(big?60:o.z+20)&&p.y<c.b+(big?36:22)}if(o.id==="port"||o.id==="portyeri")return Math.abs(p.x-c.a)<(o.id==="port"?75:40)&&p.y>c.b-70&&p.y<c.b+38;if(o.id==="avm")return Math.abs(p.x-c.a)<75&&p.y>c.b-o.z-30&&p.y<c.b+36;return Math.abs(p.x-c.a)<(o.lot?44:40)&&p.y>c.b-(o.z||14)-(o.id==="ev"?18:38)&&p.y<c.b+26}).sort((a,b)=>oncelik(a)-oncelik(b)).pop();
  /* boş büyük yapı yeri yalnız kendi karosu ya da tabelasıyla seçilir */
  if(hit?.id==="yapiyeri"&&!hit.m.kare){const d=(p.x-cam.x)/(TW/2),u=(p.y-cam.y)/(TH/2),c=iso(hit.gx,hit.gy);
   if(!(Math.round((u+d)/2)===hit.gx&&Math.round((u-d)/2)===hit.gy)&&!(Math.abs(p.x-c.a)<36&&p.y>c.b-40&&p.y<c.b-18)){const q=things().filter(o=>o.id==="ev"&&Math.abs(p.x-iso(o.gx,o.gy).a)<36&&p.y>iso(o.gx,o.gy).b-o.z-14&&p.y<iso(o.gx,o.gy).b+20).pop();hit=q}}
