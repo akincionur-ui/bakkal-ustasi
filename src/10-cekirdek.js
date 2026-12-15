@@ -24,7 +24,7 @@ fixLots();
 S.stock.peynir??=2000;
 function expire(){fixLots();for(const k in LIFE){const L=S.lots[k]||[];let n=0;S.lots[k]=L.filter(l=>{if(S.day-l[1]>=LIFE[k]){n+=l[0];return false}return l[0]>0});n=Math.min(n,S.stock[k]||0);if(n){S.stock[k]-=n;S.expired[k]=(S.expired[k]||0)+n}}}
 let yedekT=0;const save=()=>{try{const eski=localStorage.getItem(KEY),n=Date.now();if(eski&&n-yedekT>60000){try{if(JSON.parse(eski).stock){localStorage.setItem(KEY+"-yedek",eski);yedekT=n}}catch{}}localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const label=n=>`Gün ${n}`;
+const label=n=>`Hafta ${n}`;
 let Q=[],spawn=0,busy=false,refunded=false,timeLeft=0,order={},night0=0,spent=0,daySales=0,extra=0,inDay=0,night=null,C,served=(S.day-1)*4,drag=null,msg="",msgT=0,cut=null,t=0,M=null,pour=false,ink=null;
 const dayTime=()=>60,FAST=18,rent=()=>S.up.market?300:150;
 const rnd=n=>Math.floor(Math.random()*n),inr=(p,r)=>p.x>=r.a&&p.x<=r.a+r.w&&p.y>=r.b&&p.y<=r.b+r.h,tl=n=>{n=Math.round(+n||0);return n.toLocaleString("tr-TR")+" TL"};
@@ -149,7 +149,7 @@ const slot=i=>({a:14+(i%4)*84,b:490+Math.floor(i/4)*68,w:80,h:62});
 function drawNight(){
  x.fillStyle="#141a33";x.fillRect(0,0,360,640);
  tx(night.G?`Gün ${night.G.gun} bitti`:`${saatYazi(S.saat)} · vardiya bitti`,180,34,22,"#fff");tx(`${inDay} müşteri`,180,56,13,"#ffd98a");
- rr(24,66,312,150,"#fffaf0",16);[["Satış",daySales-(night.ayak||0)],...(night.ayak?[["Ayaküstü satış",night.ayak]]:[]),["Toptancıya ödenen",-spent],["Bahşiş ve zarar",extra],...(night.G?[["Günlük kira, maaş, bakım",-night.G.g],["Diğer işlerin",night.G.biz]]:[]),["Kalan",night.net]].forEach((l,i)=>{tx(l[0],44,81+i*20,13,"#2b1d12","left");tx(tl(l[1]),316,81+i*20,14,l[1]<0?"#b3261e":"#1c6b40","right")});
+ rr(24,66,312,150,"#fffaf0",16);[["Satış",daySales-(night.ayak||0)],...(night.ayak?[["Ayaküstü satış",night.ayak]]:[]),["Toptancıya ödenen",-spent],["Bahşiş ve zarar",extra],...(night.G?[["Haftalık kira, maaş, bakım",-night.G.g],["Diğer işlerin",night.G.biz]]:[]),["Kalan",night.net]].forEach((l,i)=>{tx(l[0],44,81+i*20,13,"#2b1d12","left");tx(tl(l[1]),316,81+i*20,14,l[1]<0?"#b3261e":"#1c6b40","right")});
  tx(`Kasa: ${tl(S.money)} · İtibar ${S.rep}`,180,240,16,"#ffd98a");
  nightButtons().forEach(b=>{const ok=S.money>=b.price;x.globalAlpha=ok?1:.45;rr(b.a,b.b,b.w,b.h,"#fffaf0",12);tx(b.label,b.a+14,b.b+18,14,"#2b1d12","left");tx(b.sub,b.a+14,b.b+36,11,"#6b5d50","left");tx(tl(b.price),b.a+b.w-14,b.b+25,15,"#1c6b40","right");x.globalAlpha=1});
  if(S.book.length)tx(`Defterde ${tl(S.book.reduce((a,b)=>a+b.amt,0))} alacak`,180,558,12,"#cbd");
@@ -303,7 +303,7 @@ function swap(it){const same=C.items.filter(o=>o!==it&&!o.scan&&o.k==it.k),o=old
  if(it.old){if(f-same.filter(s=>!s.old).length>0){it.old=false;say("Tazesini aldın.");beep(700,.05);return true}}
  else if(o-same.filter(s=>s.old).length>0){it.old=true;say("Son günlük olanı aldın.");beep(500,.05);return true}
  return false}
-function scan(it){if(it.old&&C.careful){C.mood-=15;S.rep=Math.max(0,S.rep-4);beep(150,.3,"sawtooth");const ok=swap(it);drag=null;say(ok?"Bunun son günü! Tazesi verildi.":"Son günlük mal istemem!");
+function scan(it){if(it.old&&C.careful){C.mood-=15;S.rep=Math.max(0,S.rep-4);beep(150,.3,"sawtooth");const ok=swap(it);drag=null;say(ok?"Bunun son günü! Tazesi verildi.":"Son haftalık mal istemem!");
   if(!ok){C.items.splice(C.items.indexOf(it),1);drag=null;if(!C.items.length)leave();else if(C.items.every(i=>i.bag))checkout()}return}
  if(it.old)gain(5);it.scan=true;C.total+=it.price;if(S.stock[it.k]>0)S.stock[it.k]--;const L=S.lots[it.k]||[],lot=L.find(l=>l[0]>0&&lastDay(it.k,l)==!!it.old)||L.find(l=>l[0]>0);if(lot)lot[0]--;beep(1500,.09);say(`${K[it.k][0]}: ${tl(it.price)}`)}
 cv.onpointerup=e=>{const p=pos(e);pour=false;if(cut!=null){finishCut();return}
@@ -343,9 +343,9 @@ function fxTick(d){
  else if(l>S.lvl){const odul=10000*l;S.lvl=l;if(l%2===0)yeniRakip(l);S.money+=odul;fxBaslat({blok:true,ust:"SEVİYE ATLADIN",baslik:`SEVİYE ${l}`,alt:SEVADI[Math.min(SEVADI.length-1,l-1)].toUpperCase(),alt2:`+${tl(odul)} ödül · ${benimSayi()} işletme`});beep(880,.15);save()}
  if(S.yeniR&&!fx&&!card&&!PNL){const y=S.yeniR;S.yeniR=null;card={t:"Yeni rakip",lines:[`${y.ad} piyasaya girdi.`,`${y.n} arsayı birden aldı.`,"Şehir büyüdükçe rekabet de büyüyor."],btns:[{t:"Göster",fn:()=>{bolgeGit(ARSALAR[y.k])}},{t:"Tamam",fn:()=>{}}]};beep(300,.3)}
  if(gunG==null||S.day<gunG){gunG=S.day;return}
- if(S.day>gunG&&!card&&!PNL){gunG=S.day;if(fx?.blok)return;const h=Math.floor((S.day-1)/7);
-  if(S.day>1&&(S.day-1)%7===0)fxBaslat({blok:true,ust:"HAFTA TAMAM",baslik:`${h}. HAFTA`,alt:`${S.day-1} gün ayakta kaldın`,alt2:`${benimSayi()} işletme · Sv ${l}`});
-  else fxBaslat({ust:"YENİ GÜN",baslik:`GÜN ${S.day}`,alt:`${S.day-1} gün ayaktasın`})}}
+ if(S.day>gunG&&!card&&!PNL){gunG=S.day;if(fx?.blok)return;const h=Math.floor((S.day-1)/4);
+  if(S.day>1&&(S.day-1)%4===0)fxBaslat({blok:true,ust:"AY TAMAM",baslik:`${h}. AY`,alt:`${S.day-1} hafta ayakta kaldın`,alt2:`${benimSayi()} işletme · Sv ${l}`});
+  else fxBaslat({ust:"YENİ HAFTA",baslik:`HAFTA ${S.day}`,alt:`${S.day-1} haftadır ayaktasın`})}}
 function fxCiz(){if(rotT>0){x.fillStyle=`rgba(10,14,20,${Math.sin(rotT/.34*Math.PI)*.85})`;x.fillRect(0,0,360,640)}if(!fx)return;const k=fx.t,son=Math.max(0,Math.min(1,(fx.dur-k)/.5)),a=Math.min(1,k/.25)*son,L=fx.blok;
  x.fillStyle=`rgba(8,12,20,${(L?.75:.4)*a})`;x.fillRect(0,L?0:150,360,L?640:200);
  if(L){x.save();x.translate(180,250);x.rotate(k*.4);for(let i=0;i<12;i++){x.fillStyle=`rgba(224,189,117,${.13*a})`;x.beginPath();x.moveTo(0,0);x.arc(0,0,420,i*Math.PI/6,i*Math.PI/6+.2);x.closePath();x.fill()}x.restore()}
