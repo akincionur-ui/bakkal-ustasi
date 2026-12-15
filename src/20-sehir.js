@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.15";
+const SURUM="5.16";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -444,6 +444,19 @@ const takim=()=>S.takim??={ad:`${S.sehirAd||S.name||"Şehir"} Spor`,guc:20,o:0,g
 const STADM=YAPILAR.find(q=>q.id==="stadyum"),CEVRE={kafe:60000,pastane:50000,kasap:40000,giyim:70000,firin:30000,manav:30000};
 function stadCevre(){let n=0,b=0;const g=STADM.g;for(const k in S.plots||{}){const p=S.plots[k],A=ARSALAR[k];if(!A||!CEVRE[p.t])continue;if(Math.hypot(A[0]-g[0],A[1]-g[1])<=4){n++;b+=CEVRE[p.t]*(p.lv||1)}}return{n,b:Math.round(b*Math.sqrt(stadKap()/8000))}}
 const biletFiyat=()=>120+takim().guc*3;
+/* sponsorluk: forma ve stadyum adı, 30 günlük sözleşme */
+const SPON_FIRMA=["Anadolu Marketler","Ege Toptancılık","Mavi Koy Turizm","Marina Holding","Karadeniz Gıda","Trakya Zinciri","Sanayi Gross"];
+const SPON_TUR={forma:{ad:"Forma sponsoru",taban:25000},stad:{ad:"Stadyum adı sponsoru",taban:50000}};
+const sponGelir=(tur,firma)=>Math.round(SPON_TUR[tur].taban*(1+takim().guc/50)*(tur==="stad"?stadLv():1)*(firma===BOSS?1.3:1)/1000)*1000;
+const sponsorGunluk=()=>Object.values(S.sponsor||{}).reduce((t,c)=>t+c.gelir,0);
+function sponsorGun(){const sp=S.sponsor??={};const g=sponsorGunluk();if(g){S.money+=g;defterYaz("Sponsor geliri",g)}
+ for(const k of["forma","stad"]){const c=sp[k];if(!c)continue;
+  if(S.day>=c.bit){delete sp[k];gazeteGoster(`${c.firma} sponsorluğu bitirdi`,`${SPON_TUR[k].ad} sözleşmesi doldu. Günlük ${tl(c.gelir)} gelir kesildi, yeni teklif bekleniyor.`,null,c.firma);continue}
+  if(c.firma!==BOSS&&S.bossAktif&&Math.random()<.04){delete sp[k];gazeteGoster(`${BOSS} sponsorunu kaptı`,`${c.firma}, ${BOSS}'in teklifini kabul etti. ${SPON_TUR[k].ad} gelirin (${tl(c.gelir)}/gün) kesildi.`,null,BOSS);continue}
+  if(takim().guc<30&&Math.random()<.05){delete sp[k];gazeteGoster(`${c.firma} takımdan çekildi`,`Başarısız sezon sponsoru kaçırdı. Günlük ${tl(c.gelir)} gelir gitti, takıma yatırım yapma zamanı.`,null,c.firma);continue}}
+ if(!yapiVar(STADM)||S.day<5||Math.random()>.2)return;const bos=["forma","stad"].filter(k=>!sp[k]);if(!bos.length)return;
+ const k=bos[rnd(bos.length)],havuz=S.bossAktif&&Math.random()<.4?[BOSS]:SPON_FIRMA,firma=havuz[rnd(havuz.length)],gelir=sponGelir(k,firma);
+ gazeteGoster(`${firma} ${k==="forma"?"forma sponsorluğu":"stadyum adı"} için teklif yaptı`,`${firma}, ${takim().ad} ile 30 günlük anlaşma istiyor: günlük ${tl(gelir)}.${k==="stad"?` Stadyumun adı "${firma} Arena" olacak.`:" Logosu formada yer alacak."}${firma===BOSS?" Rakip yarışta olduğun şirkete reklam vermiş olursun.":""}`,[{c:"#8a6427",t:`Kabul · günlük ${tl(gelir)}`,sub:"30 gün sözleşme",fn:()=>{sp[k]={firma,gelir,bit:S.day+30};S.news=`${firma} ile sponsorluk imzalandı`;beep(880,.2)}},{t:"Reddet",fn:()=>{}}],firma)}
 function macOyna(gun){if(!yapiVar(STADM)||gun%7)return;const T=takim(),p=Math.max(.2,Math.min(.9,.2+T.guc/130)),r=Math.random(),son=r<p?"G":r<p+.2*(1-p)?"B":"M";
  const a=son==="G"?1+Math.floor(Math.random()*3)+(Math.random()<.2?1:0):son==="B"?Math.floor(Math.random()*3):Math.floor(Math.random()*2),b=son==="G"?Math.floor(Math.random()*a):son==="B"?a:a+1+Math.floor(Math.random()*2);
  const dol=Math.max(.4,Math.min(1,.45+T.guc/200+(T.son==="G"?.1:T.son==="M"?-.05:0))),seyirci=Math.round(stadKap()*dol),bilet=seyirci*biletFiyat(),C=stadCevre(),cevre=Math.round(C.b*dol),topl=bilet+cevre;
@@ -452,7 +465,7 @@ function macOyna(gun){if(!yapiVar(STADM)||gun%7)return;const T=takim(),p=Math.ma
  S.macRapor={t:"MAÇ GÜNÜ",lines:[sk,son==="G"?"Şehir sevinçten çıldırdı!":son==="B"?"Beraberlik, taraftar kararsız.":"Yenildik, ama taraftar yanımızda.",`Seyirci: ${seyirci.toLocaleString("tr-TR")} kişi`,`Bilet geliri: ${tl(bilet)}`,C.n?`Çevre kafe ve dükkânlar (${C.n}): ${tl(cevre)}`:"Çevrene kafe, pastane kurarsan maç günü daha çok kazanırsın."]};
  S.news=`Maç günü: ${a}-${b} · +${tl(topl)}`}
 function stadKart(){const T=takim(),L=stadLv(),C=stadCevre(),nx=STAD[L];
- card={t:`${T.ad} · Stadyum`,iki:true,lines:[`Seviye ${L}/5 · ${stadKap().toLocaleString("tr-TR")} kişilik`,`Takım gücü ${T.guc}/100 · ${T.o} maç: ${T.g} G ${T.b} B ${T.o-T.g-T.b} M`,`Çevrede ${C.n} kafe/dükkân · maç başı +${tl(C.b)}`,"Maç her 7. günün sonunda oynanır."],
+ const sf=S.sponsor?.forma,ss=S.sponsor?.stad;card={t:ss?`${ss.firma} Arena`:`${T.ad} · Stadyum`,iki:true,lines:[`Seviye ${L}/5 · ${stadKap().toLocaleString("tr-TR")} kişilik`,`Takım gücü ${T.guc}/100 · ${T.o} maç: ${T.g} G ${T.b} B ${T.o-T.g-T.b} M`,`Çevrede ${C.n} kafe/dükkân · maç başı +${tl(C.b)}`,"Maç her 7. günün sonunda oynanır.",sf?`Forma: ${sf.firma} · +${tl(sf.gelir)}/gün · ${Math.max(0,sf.bit-S.day)} gün`:"Forma sponsoru yok (teklif bekleniyor)",ss?`Stadyum adı: ${ss.firma} · +${tl(ss.gelir)}/gün · ${Math.max(0,ss.bit-S.day)} gün`:"Stadyum adı sponsoru yok"],
  btns:[...(nx?[{c:"#8a6427",t:`Stadyumu genişlet · ${tl(nx.f)}`,sub:need(nx.f)||`${nx.k.toLocaleString("tr-TR")} kişilik, günlük gelir artar`,ok:S.money>=nx.f,fn:()=>{S.money-=nx.f;S.stadLv=L+1;S.news="Stadyum genişledi!";beep(990,.3);stadKart();return"yeni-kart"}}]:[]),
   ...(T.guc<100?(()=>{const c=500000+T.guc*50000;return[{c:"#2b6f9c",t:`Takıma yatırım · ${tl(c)}`,sub:need(c)||"Güç +5, maçı kazanma şansı artar",ok:S.money>=c,fn:()=>{S.money-=c;T.guc=Math.min(100,T.guc+5);S.news="Takıma yeni transferler geldi!";beep(880,.3);stadKart();return"yeni-kart"}}]})():[]),
   {t:"Takım adını değiştir",fn:()=>{adSor("Takımın adı ne?",T.ad,v=>{if(v)T.ad=v;save();stadKart()});return"yeni-kart"}},close]}}
@@ -535,7 +548,7 @@ function defterBolumu(sat){const D=S.defter||[];if(!D.length)return`<h3>Para har
  return`<h3>Para hareketleri</h3>`+(kotu.v<0?sat(`En büyük kayıp (Gün ${kotu.g})`,"-"+para(-kotu.v),"eksi")+sat(kotu.a,"","") :"")+D.slice(-40).reverse().map(q=>sat(`Gün ${q.g} · ${q.a}`,(q.v>0?"+":"-")+para(Math.abs(q.v)),q.v<0?"eksi":"arti")).join("")}
 function gunSonu(){yetkiliAl();if(S.port)S.port.sip=[0,1,2].map(siparisUret);
  const ham=bizNet(),g=gider(),G=S.gun;const m0=S.money;S.money+=ham-g;defterYaz("Günlük kazanç (işletmeler, yapılar)",ham);defterYaz("Günlük gider (kira, maaş, bakım, sigorta)",-g);const m1=S.money;const risk=gunRiski();defterYaz("Şehir yatırımları sonucu",S.money-m1);const m2=S.money;krediOde();defterYaz("Kredi taksitleri",S.money-m2);const biz=ham-(G.oto||0);S.last={sales:G.sales,mal:G.mal,biz:biz+risk,net:G.sales+G.extra-G.mal+biz+risk-g};
- if(S.debt>0&&S.day>=DAYS)S.debt+=100;const gun=S.day;alinanRisk();macOyna(gun);sahilOlay();DEF.son=S.money;S.day++;S.saat=0;S.gun={sales:0,mal:0,extra:0};expire();if(S.staff)S.expired={};kontrol();return{biz,g,gun,net:S.last.net}}
+ if(S.debt>0&&S.day>=DAYS)S.debt+=100;const gun=S.day;alinanRisk();macOyna(gun);sahilOlay();sponsorGun();DEF.son=S.money;S.day++;S.saat=0;S.gun={sales:0,mal:0,extra:0};expire();if(S.staff)S.expired={};kontrol();return{biz,g,gun,net:S.last.net}}
 /* tezgâhtar çalıştıkça öğrenir; 8 vardiyada (1 gün) usta olur, o zaman sipariş yetkisi verilebilir */
 const USTA=8;let sadeceSiparis=false;
 const tecrube=()=>Math.min(USTA,S.tec||0);
