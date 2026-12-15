@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakkal Ustası: Tezgâh</title>
+<meta name="claude:search" content="Elle oynanan bakkal tezgâhı oyunu denemesi. Ürünler barkod okuyucudan geçirilir, poşete yerleştirilir, peynir bıçakla kesilip tartılır, para çekmeceye konur ve para üstü verilir.">
+<style>html,body{margin:0;background:#17110c}body{display:flex;justify-content:center}canvas{display:block;width:min(100vw,calc(100vh*360/640),480px);aspect-ratio:360/640;touch-action:none;user-select:none}
+#ad{display:none;position:fixed;inset:0;align-items:flex-start;justify-content:center;padding:8vh 16px;background:#17110ccc;font-family:system-ui,sans-serif}
+#ad .kutu{width:100%;max-width:320px;background:#222b35;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+#ad h1{margin:0;font-size:18px;text-align:center;color:#e9edf1}
+#ad input{font-size:18px;padding:12px;border:1px solid #4a5663;background:#141a21;color:#e9edf1;border-radius:8px;text-align:center}
+#ad button{font:bold 15px system-ui,sans-serif;padding:10px;border:0;border-radius:8px;background:#2c3641;color:#e9edf1}
+#ad #adok{background:#1f7a5a;color:#fff;font-size:17px;padding:14px}
+#pn{display:none;position:fixed;inset:0;justify-content:center;background:#10151b;font-family:system-ui,sans-serif;color:#e9edf1}
+#pn .pkutu{width:100%;max-width:480px;display:flex;flex-direction:column;height:100%}
+#pn header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:17px}
+#pn nav{display:flex;gap:4px;padding:0 8px 8px}
+#pn button{font:600 14px system-ui,sans-serif;border:0;border-radius:7px;padding:9px 12px;background:#24705a;color:#fff}
+#pn button:disabled{background:#2c3641;color:#76828e}
+#pn nav button,#pn header button,#pn button.gri{background:#2c3641}
+#pn nav button{flex:1;padding:10px 2px}
+#pn nav button.sec{background:#d6ab5c;color:#15191e}
+#pnic{flex:1;overflow-y:auto;padding:4px 12px 30px;font-size:14px}
+#pn .ana{background:#222b35;border-radius:8px;padding:12px;margin-bottom:8px}
+#pn .ana small{display:block;color:#8f9ba7}
+#pn .ana strong{font-size:28px;color:#e0bd75;font-variant-numeric:tabular-nums}
+#pn .sat{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid #222b35}
+#pn .sat b{font-variant-numeric:tabular-nums;text-align:right}
+#pn .eksi,#pn .eksi b{color:#f0857a}
+#pn .arti b{color:#62c996}
+#pn h3{font-size:12px;color:#8f9ba7;margin:18px 0 4px;font-weight:600}
+#pn p{color:#a3afbb;margin:8px 2px}
+#pn .kart{display:flex;justify-content:space-between;gap:10px;background:#222b35;border-radius:8px;padding:12px;margin-top:8px}
+#pn .kart small{display:block;color:#a3afbb;margin-top:4px;line-height:1.5}
+#pn .kart i{color:#62c996;font-style:normal;font-size:13px}
+#pn .kart>div:last-child{display:flex;flex-direction:column;gap:6px;flex:none}
+#pn .kart.arac{flex-direction:column;gap:8px}#pn .kart.arac>div:last-child{flex-direction:row;gap:6px;width:100%}#pn .kart.arac>div:last-child button{flex:1 1 0;min-width:0;padding:11px 1px;font-size:11px;white-space:nowrap}
+#pn .bas,#pn .urun{display:grid;grid-template-columns:1fr 56px 86px;gap:8px;align-items:center}
+#pn .bas{color:#8f9ba7;font-size:12px;padding:6px 2px}
+#pn .urun{padding:6px 2px;border-bottom:1px solid #222b35}
+#pn .urun small{display:block;color:#62c996;font-size:11px}
+#pn .urun em{font-style:normal;color:#a3afbb}
+#pn input{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:6px;border:1px solid #4a5663;background:#1a222b;color:#fff;text-align:right}
+#pn button.tam{width:100%;margin-top:14px}#pn button.kirmizi{background:#a23b32;color:#fff}</style>
+</head>
+<body>
+<canvas id="c" aria-label="Bakkal tezgâhı oyunu"></canvas>
+<div id="pn"><div class="pkutu"><header><b>Yönetim paneli</b><button type="button" data-a="kapat">Kapat</button></header>
+<nav><button type="button" data-a="sekme" data-v="finans">Finans</button><button type="button" data-a="sekme" data-v="fiyat">Fiyatlar</button><button type="button" data-a="sekme" data-v="personel">Personel</button><button type="button" data-a="sekme" data-v="arac">Araçlar</button><button type="button" data-a="sekme" data-v="banka">Banka</button></nav>
+<div id="pnic"></div></div></div>
+<div id="ad"><div class="kutu"><h1>Dükkânının adı ne?</h1><input id="adi" maxlength="22" placeholder="Tabelaya yazılacak ad" autocomplete="off">
+<button type="button" class="oneri">Onur Bakkal</button><button type="button" class="oneri">Mehmet Bakkal</button><button type="button" class="oneri">Öz Kardeşler Bakkaliye</button>
+<button type="button" id="adok">Tabelayı as</button><button type="button" id="adiptal">Vazgeç</button></div></div>
+<script>

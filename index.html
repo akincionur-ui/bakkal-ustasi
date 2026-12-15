@@ -68,7 +68,7 @@ const SCAN={a:232,b:222,w:112,h:84},BAG={a:214,b:318,w:134,h:122},HAND={a:22,b:3
 const DEBT=1500,DAYS=5,KEY="tezgah-3",KOLI=5,CAPITAL=1200;
 const UP=[["poset","Büyük poşet",200,"Daha çok ürün sığar"],["terazi","Rahat terazi",300,"Gramda hata payı artar"],["zeytin","Zeytin reyonu",400,"Kepçeyle zeytin satarsın"],["cirak","Çırak",900,"Sen okut, o poşetlesin"],["market","Markete büyü",3000,"Daha çok müşteri, yeni dükkân"]];
 let S={day:1,money:CAPITAL,debt:DEBT,up:{},book:[],stock:{}};
-try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&k.stock)S=k}catch{}
+for(const kk of[KEY,KEY+"-yedek"]){try{const k=JSON.parse(localStorage.getItem(kk));if(k&&k.stock){S=k;break}}catch{}}
 S.rep??=70;
 // bozulan ürünler: kaç tur dayanır; her alım ayrı parti olarak tutulur
 const LIFE={ekmek:1,sut:2,ayran:2,domates:2,yumurta:3,elma:3};
@@ -78,7 +78,7 @@ function fixLots(){S.lots??={};S.expired??={};for(const k in LIFE)if(!S.lots[k]&
 fixLots();
 S.stock.peynir??=2000;
 function expire(){fixLots();for(const k in LIFE){const L=S.lots[k]||[];let n=0;S.lots[k]=L.filter(l=>{if(S.day-l[1]>=LIFE[k]){n+=l[0];return false}return l[0]>0});n=Math.min(n,S.stock[k]||0);if(n){S.stock[k]-=n;S.expired[k]=(S.expired[k]||0)+n}}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let yedekT=0;const save=()=>{try{const eski=localStorage.getItem(KEY),n=Date.now();if(eski&&n-yedekT>60000){try{if(JSON.parse(eski).stock){localStorage.setItem(KEY+"-yedek",eski);yedekT=n}}catch{}}localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const label=n=>`Gün ${n}`;
 let Q=[],spawn=0,busy=false,refunded=false,timeLeft=0,order={},night0=0,spent=0,daySales=0,extra=0,inDay=0,night=null,C,served=(S.day-1)*4,drag=null,msg="",msgT=0,cut=null,t=0,M=null,pour=false,ink=null;
 const dayTime=()=>60,FAST=18,rent=()=>S.up.market?300:150;
@@ -421,7 +421,7 @@ function loop_(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=no
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="4.8";
+const SURUM="4.9";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
