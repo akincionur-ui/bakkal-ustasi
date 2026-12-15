@@ -12,7 +12,20 @@ const ARAC={araba:{ad:"Araba",al:30000,kira:1500,bakim:300,sinif:1,is:"Küçük 
  kamyonet:{ad:"Kamyonet",al:80000,kira:3000,bakim:600,sinif:2,is:"Orta yük",c:"#4e6d57"},
  kamyon:{ad:"Kamyon",al:120000,kira:5000,bakim:1200,sinif:3,is:"Ağır yük, en çok para",c:"#c99a2e"}};
 const adet=r=>r==="tezgahtar"?(S.staff?1:0):S.crew?.[r]||0;
-const calisan=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r),0)+isElemanlari()+(S.sevk?1:0)+alinanCalisan();
+const CAL_TIP={depo:2,firin:3,manav:3,sube:4,garaj:2,liman:6,kafe:4,pastane:4,kasap:3,giyim:5,elektronik:6};
+function calisanDetay(){const D=[],ekle=(ad,n)=>{if(n>0)D.push([ad,Math.round(n)])};
+ ekle("Ana dükkân ve ekip",Object.keys(KADRO).reduce((t,r)=>t+adet(r),0)+isElemanlari()+(S.sevk?1:0)+1);
+ const T={};for(const p of Object.values(S.plots||{})){const b=CAL_TIP[p.t];if(!b)continue;T[p.t]=(T[p.t]||0)+b*(p.lv||1)}
+ for(const t in T)ekle(`${TIP[t].ad} çalışanları`,T[t]);
+ ekle("AVM mağaza ve personeli",Object.values(S.avm||{}).reduce((t,m)=>t+40*m.lv,0));
+ if(S.port)ekle("Liman, gemi mürettebatı",15*(S.port.lv||1)+(S.port.gemi||[]).length*6);
+ const YC={pazar:20,benzin:8,hastane:80,merkez:50,stadyum:40,havalimani:300};
+ for(const id in YC)if(S.yapi?.[id])ekle(YAPILAR.find(q=>q.id===id).ad,YC[id]*(id==="merkez"?(S.merkezLv||1):id==="stadyum"?(S.stadLv||1):1));
+ if(S.yapi?.stadyum)ekle("Takım ve teknik ekip",25+Math.round((S.takim?.guc||20)/2));
+ ekle("Satın alınan işletmeler",alinanCalisan());
+ ekle("Mahalle evi ve kiracı hizmetleri",Object.keys(S.evler||{}).length*0);
+ return D}
+const calisan=()=>calisanDetay().reduce((t,q)=>t+q[1],0);
 const isElemanlari=()=>Object.values(S.plots||{}).filter(p=>p.eleman).length;
 const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0)+alinanMaas();
 const seviyeTop=t=>isletme(t).reduce((n,p)=>n+p.lv,0);
@@ -63,7 +76,7 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
  if(PNL==="finans"){const L=S.last;h+=`<div class="ana"><small>Sermayen</small><strong>${para(sermaye())}</strong></div>`+
    sat("Kasa",para(S.money),S.money<0?"eksi":"")+sat("Mal (tüm dükkânlar ve depo)",para(toplamStok()))+sat("Araçlar",para(aracDegeri()))+sat("Binalar ve arsalar",para(binaDegeri()))+sat("Veresiye alacağı",para(alacak()))+sat("Borç","-"+para(S.debt),S.debt?"eksi":"")+sat("Kredi borcu","-"+para(krediBorc()),krediBorc()?"eksi":"")+
    karBolumu()+`<h3>Her gün sabit gider</h3>`+sat("Dükkân kirası ve fatura",para(rent()))+sat("Maaşlar",para(maaslar()))+sat("Araç bakımı ve kirası",para(bakim()))+sat("Diğer binaların kirası",para(Object.values(S.plots).reduce((t,p)=>t+kiraOf(p),0)))+
-   stokBolumu(sat)+defterBolumu(sat)+(L?`<h3>Son gün</h3>`+sat("Dükkân satışı",para(L.sales))+sat("Toptancıya ödenen","-"+para(L.mal))+sat("Diğer işler (kirası düşülmüş)",para(L.biz),L.biz<0?"eksi":"")+sat("Kasaya kalan",para(L.net),L.net<0?"eksi":"arti"):"")+
+   stokBolumu(sat)+calisanBolumu(sat)+defterBolumu(sat)+(L?`<h3>Son gün</h3>`+sat("Dükkân satışı",para(L.sales))+sat("Toptancıya ödenen","-"+para(L.mal))+sat("Diğer işler (kirası düşülmüş)",para(L.biz),L.biz<0?"eksi":"")+sat("Kasaya kalan",para(L.net),L.net<0?"eksi":"arti"):"")+
    `<h3>Arsa ve binaların</h3>`+sat(`${S.name} (${S.up.market?"market":"bakkal"})`,"kirada · "+para(rent()))+(Object.values(S.plots).map(p=>sat(`${TIP[p.t].ad} · ${p.t==="ev"?p.lv+" kat":"seviye "+p.lv}${p.eleman?" · yetkilisi var":""}${malli(p)?` · ${stokGun(p)} günlük mal`:""}`,p.t==="ev"?"senin · gelir "+para(TIP.ev.gelir*p.lv):p.own?"tapulu":"kirada · "+para(kiraOf(p)))).join("")||`<p>Başka binan yok. Haritada boş arsaya dokun.</p>`)+(evGeliri()?sat(`Mahalle evi × ${Object.keys(S.evler).length}`,"senin · gelir "+para(evGeliri())):"")+Object.keys(S.alinan).map(a=>sat(a,"satın aldın · gelir "+para(DEGER[a]*.02))).join("")+Object.values(S.avm||{}).map(m=>sat(`AVM · ${m.lv} kat`,"senin · gelir "+para(AVM_GELIR*m.lv))).join("")+(S.port?sat(`Liman · ${S.port.gemi.length} gemi`,"depodaki mal "+para(depoDeger())):"")}
  else if(PNL==="fiyat"){h+=`<p>Satış fiyatını yaz. Alıştan uzaklaşıp pahalılaştıkça müşteri almaz; ucuzlatırsan payın artar. Peynir ve zeytin kilo fiyatıdır.</p><div class="bas"><span>Ürün</span><span>Alış</span><span>Satış</span></div>`;
    for(const k of[...PRODUCTS2,"peynir","zeytin"]){const al=DELI[k]?DELI[k].cost/2:koli(k)/KOLI,f=fiyat(k),m=f-al;

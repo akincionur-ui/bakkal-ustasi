@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.10";
+const SURUM="5.11";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -131,6 +131,7 @@ const malAdet=p=>Math.max(0,Math.min(3-stokGun(p),Math.floor(Math.max(0,S.money)
 function malAl(p){const n=malAdet(p),f=n*gunMal(p);S.money-=f;p.stok=stokGun(p)+n;return f}
 const plotStokDegeri=()=>Object.values(S.plots||{}).reduce((t,p)=>t+(malli(p)?stokGun(p)*gunMal(p):0),0);
 const toplamStok=()=>stokDegeri()+plotStokDegeri()+(S.port?depoDeger():0);
+function calisanBolumu(sat){const D=calisanDetay();return`<h3>Çalışanlar</h3>`+D.map(([a,n])=>sat(a,n.toLocaleString("tr-TR")+" kişi")).join("")+sat("Toplam çalışan",D.reduce((t,q)=>t+q[1],0).toLocaleString("tr-TR")+" kişi")}
 function stokBolumu(sat){const G={};for(const p of Object.values(S.plots||{})){if(!malli(p))continue;const g=G[p.t]??={n:0,gun:0,v:0,bos:0};g.n++;g.gun+=stokGun(p);g.v+=stokGun(p)*gunMal(p);if(!stokGun(p))g.bos++}
  let h=`<h3>Stok dağılımı</h3>`+sat("Ana dükkân rafı",para(stokDegeri()));
  for(const t of Object.keys(G).sort((a,b)=>G[b].v-G[a].v))h+=sat(`${TIP[t].ad} × ${G[t].n}${G[t].bos?` · ${G[t].bos} tanesi malsız`:""}`,para(G[t].v),G[t].bos?"eksi":"");
