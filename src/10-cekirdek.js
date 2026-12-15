@@ -111,7 +111,7 @@ function payNotes(){const pay=[50,100,200,400,500,600,800,1000].find(v=>v>=C.tot
  if(S.day>2&&Math.random()<.1)C.notes[0].fake=true}
 function checkout(){if(Math.random()<.18){C.phase="haggle";C.off=10+rnd(3)*5;say(`${C.off} TL indirim olur mu?`);return}askPay()}
 function askPay(){if(Math.random()<.14){C.phase="ask";say("Bugünlük deftere yazar mısın?")}else{payNotes();say(`Buyur, ${tl(C.paid)}.`)}}
-function evening(){if(!auto){const w={ok:0,sales:0},n=Math.round(share()*.75*carpan());for(let i=0;i<n;i++)sellOne(w);night0=w.sales;daySales+=w.sales}const flow=daySales+extra;S.money+=flow;const G=vardiyaEkle(daySales,extra,spent,VARDIYA);night={net:flow-spent+(G?G.biz-G.g:0),G,ayak:night0};night0=0;C={phase:"night",in:1,mood:100};save();beep(520,.2,"sine")}
+function evening(){if(!auto){const w={ok:0,sales:0},n=Math.round(share()*.75*carpan());for(let i=0;i<n;i++)sellOne(w);night0=w.sales;daySales+=w.sales}const flow=daySales+extra;S.money+=flow;tezgahPrimi(VARDIYA);const G=vardiyaEkle(daySales,extra,spent,VARDIYA);night={net:flow-spent+(G?G.biz-G.g:0),G,ayak:night0};night0=0;C={phase:"night",in:1,mood:100};save();beep(520,.2,"sine")}
 function nightButtons(){const L=[];if(S.debt>0){const part=Math.min(S.debt,500);
  L.push({label:`Borcun tamamını öde`,sub:S.day<DAYS?`Son ödeme: ${label(DAYS)}`:"Gecikti, her seferinde +100 TL",price:S.debt,fn:()=>{S.debt=0;say("Borç kapandı!")}});
  if(part<S.debt)L.push({label:`Bir kısmını öde`,sub:`Kalır: ${tl(S.debt-part)}`,price:part,fn:()=>{S.debt-=part}})}
@@ -197,7 +197,7 @@ function geriCiz(){const g=geriTus();if(!g)return;rr(g.a,g.b,g.w,g.h,"#000b",8);
 function geri(){drag=null;cut=null;pour=false;ink=null;
  if(C.phase==="order")order={};
  else if(C.phase==="stock"){M=null;S.expired={}}
- else{const f=1-clamp(timeLeft/dayTime(),0,1);S.money+=daySales+extra;vardiyaEkle(daySales,extra,spent,Math.round(f*VARDIYA/10)*10);daySales=0;extra=0;spent=0;Q=[]}
+ else{const f=1-clamp(timeLeft/dayTime(),0,1);S.money+=daySales+extra;tezgahPrimi(Math.round(f*VARDIYA/10)*10);vardiyaEkle(daySales,extra,spent,Math.round(f*VARDIYA/10)*10);daySales=0;extra=0;spent=0;Q=[]}
  save();city()}
 function draw(){
  if(C.phase=="city"||C.phase=="name"||C.phase=="truck"){drawCity();return}
