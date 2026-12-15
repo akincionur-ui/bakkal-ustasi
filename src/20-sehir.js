@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.11";
+const SURUM="5.12";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -131,7 +131,7 @@ const malAdet=p=>Math.max(0,Math.min(3-stokGun(p),Math.floor(Math.max(0,S.money)
 function malAl(p){const n=malAdet(p),f=n*gunMal(p);S.money-=f;p.stok=stokGun(p)+n;return f}
 const plotStokDegeri=()=>Object.values(S.plots||{}).reduce((t,p)=>t+(malli(p)?stokGun(p)*gunMal(p):0),0);
 const toplamStok=()=>stokDegeri()+plotStokDegeri()+(S.port?depoDeger():0);
-function calisanBolumu(sat){const D=calisanDetay();return`<h3>Çalışanlar</h3>`+D.map(([a,n])=>sat(a,n.toLocaleString("tr-TR")+" kişi")).join("")+sat("Toplam çalışan",D.reduce((t,q)=>t+q[1],0).toLocaleString("tr-TR")+" kişi")}
+function calisanBolumu(sat){const D=calisanDetay();return`<h3>Çalışanlar</h3>`+D.map(([a,n])=>sat(a,n.toLocaleString("tr-TR")+" kişi")).join("")+sat("Toplam çalışan",D.reduce((t,q)=>t+q[1],0).toLocaleString("tr-TR")+" kişi")+sat(`Bina personeli maaşı (kişi başı ${tl(kisiMaas())}/gün)`,para(binaMaas()),"eksi")+(alinanMaas()?sat("Satın alınan işletmelerin maaşı",para(alinanMaas()),"eksi"):"")}
 function stokBolumu(sat){const G={};for(const p of Object.values(S.plots||{})){if(!malli(p))continue;const g=G[p.t]??={n:0,gun:0,v:0,bos:0};g.n++;g.gun+=stokGun(p);g.v+=stokGun(p)*gunMal(p);if(!stokGun(p))g.bos++}
  let h=`<h3>Stok dağılımı</h3>`+sat("Ana dükkân rafı",para(stokDegeri()));
  for(const t of Object.keys(G).sort((a,b)=>G[b].v-G[a].v))h+=sat(`${TIP[t].ad} × ${G[t].n}${G[t].bos?` · ${G[t].bos} tanesi malsız`:""}`,para(G[t].v),G[t].bos?"eksi":"");
@@ -473,7 +473,10 @@ function eksik(butce,al){let harca=0;for(let tur=0;tur<HEDEF/KOLI;tur++)for(cons
 function tamTutar(){const stok={...S.stock},lots=JSON.stringify(S.lots),h=eksik(butce(),true);S.stock=stok;S.lots=JSON.parse(lots);return h}
 function doldur(){const h=eksik(butce(),true);S.money-=h;S.gun.mal+=h;say(h?`Raflar dolduruldu · ${tl(h)}`:"Mal almaya paran yetmiyor.");beep(700,.15);save()}
 const DOLDUR={a:30,b:474,w:300,h:36};
-const rafBos=()=>C.phase==="city"&&!card&&azalan()>=5;
+const otoYonetim=()=>!!(S.crew?.genel||(S.staff&&S.yetki));
+const rafBos=()=>C.phase==="city"&&!card&&(azalan()>=5||malsiz().length>0)&&!otoYonetim();
+function raflarKart(){const ms=malsiz(),G={};for(const p of ms)G[p.t]=(G[p.t]||0)+1;const ad=Object.keys(G).sort((a,b)=>G[b]-G[a]);
+ card={t:"Raf durumu",lines:[azalan()>=5?`Ana dükkân: ${azalan()} ürün azaldı`:"Ana dükkân rafı iyi.",ms.length?`Malı biten dükkân: ${ms.length}`:"Diğer dükkânların hepsinde mal var.",...ad.slice(0,5).map(t=>`${TIP[t].ad} × ${G[t]} malsız`),...(ad.length>5?[`ve ${ad.length-5} tür daha`]:[]),"Yetkili atarsan mal alımını kendisi yapar, bu uyarı çıkmaz."],btns:[...(azalan()>=5?[{c:"#8a6427",t:"Ana rafı doldur",sub:"Eksik ürünleri toptancıdan al",fn:()=>{doldur()}}]:[]),...(ms.length?[{c:"#2b6f9c",t:`Malsız ${ms.length} dükkâna mal al`,sub:"Her birine 3 günlük mal",fn:()=>{let top=0,n=0;for(const p of ms)if(malAdet(p)>0){top+=malAl(p);n++}if(S.gun)S.gun.mal+=top;say(n?`${n} dükkâna mal alındı · ${tl(top)}`:"Mal almaya paran yetmiyor.");save()}}]:[]),{c:"#24705a",t:"Yetkili ata",sub:"Genel müdür ya da usta eleman",fn:()=>{openPanel("personel");return"git"}},close]}}
 function restock(){const h=eksik(Math.max(0,S.money*.6),true);S.money-=h;return h}
 function startStaff(){expire();if(S.staff)S.expired={};const h=S.crew.genel||(S.staff&&S.yetki)?restock():0;avail=PRODUCTS2.slice();
  const n=Math.round((share()+rnd(8)+(S.up.market?20:0)+12*(S.crew.kasiyer||0))*carpan());S.work={left:vSure(),sure:vSure(),n:S.staff?n:Math.round(n/2),done:0,ok:0,sales:0,spent:h,staff:!!S.staff,yari:!S.staff}}

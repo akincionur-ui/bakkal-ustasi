@@ -26,8 +26,11 @@ function calisanDetay(){const D=[],ekle=(ad,n)=>{if(n>0)D.push([ad,Math.round(n)
  ekle("Mahalle evi ve kiracı hizmetleri",Object.keys(S.evler||{}).length*0);
  return D}
 const calisan=()=>calisanDetay().reduce((t,q)=>t+q[1],0);
+const kisiMaas=()=>Math.round(800*(1+(seviye()-1)*.02));
+const binaPersonel=()=>calisanDetay().reduce((t,q)=>t+(q[0]==="Ana dükkân ve ekip"||q[0]==="Satın alınan işletmeler"?0:q[1]),0);
+const binaMaas=()=>binaPersonel()*kisiMaas();
 const isElemanlari=()=>Object.values(S.plots||{}).filter(p=>p.eleman).length;
-const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0)+alinanMaas();
+const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0)+alinanMaas()+binaMaas();
 const seviyeTop=t=>isletme(t).reduce((n,p)=>n+p.lv,0);
 const azami=r=>r==="kasiyer"?3+2*isletme("sube").length:r==="sofor"?6+2*seviyeTop("garaj"):r==="mudur"?1+Math.floor(isletme().filter(malli).length/4):1;
 /* genel müdür dükkânın rafını da her an takip eder */

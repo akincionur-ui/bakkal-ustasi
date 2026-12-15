@@ -187,7 +187,7 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  rr(0,572,360,68,"#1a222bf2",0);
  const w=S.work;
  [[JOB,"#8a6427","Nakliye",S.trips?.length?`dönüş ${Math.ceil(Math.min(...S.trips.map(q=>q.left)))} sn`:"sefer yolla"],[GO,"#24705a",S.staff?"Dükkân":"Tezgâha geç",S.staff?"yönet":w&&!w.yari?"çırak satışta":`${Math.round(vSure())} sn = 3 saat`],[HELP,"#3d5f86","Eleman",S.staff?"çalışıyor":"eleman al"]].forEach(([r,c,t1,t2])=>{rr(r.a,r.b,r.w,r.h,c,8);tx(t1,r.a+r.w/2,r.b+20,13,"#fff");tx(t2,r.a+r.w/2,r.b+38,10,"#ffffffbb")});
- if(rafBos()){rr(DOLDUR.a,DOLDUR.b,DOLDUR.w,DOLDUR.h,"#b3261e",10);tx("RAFLAR BOŞ · dokun, doldur",180,DOLDUR.b+DOLDUR.h/2,13,"#fff")}
+ if(rafBos()){rr(DOLDUR.a,DOLDUR.b,DOLDUR.w,DOLDUR.h,"#b3261e",10);tx(`RAFLAR AZALDI${malsiz().length?` · ${malsiz().length} dükkân malsız`:""} · detay`,180,DOLDUR.b+DOLDUR.h/2,12,"#fff")}
  if(w){rr(12,544,336,22,"#1a222bee",8);rr(16,548,Math.max(12,328*clamp(1-w.left/(w.sure||SURE),0,1)),14,"#24705a",6);fit(`${w.staff?"Eleman":w.yari?"Elemansız satış":"Çırak"}: ${w.ok} müşteri · bugünkü ciro ${tl(S.gun.sales+w.sales)}`,180,555,316,10,"#fff")}
  if(msgT>0){rr(20,518,320,22,"#e9edf1",8);fit(msg,180,529,306,11,"#15191e")}
  if(card)drawCard();fxCiz()}
@@ -198,7 +198,7 @@ function cityTap(p){
   if(r==="yeni"){save();askName();return}save();if(r==="ad")askName();else if(r==="yine")isletmeKart(old.k);else if(r==="nakliye")nakliyeKart();else if(r==="dukkan")dukkanKart();else if(r==="yeni-kart"){}
   return}
  let akt=null;
- if(rafBos()&&inr(p,DOLDUR))akt=()=>doldur();
+ if(rafBos()&&inr(p,DOLDUR))akt=()=>raflarKart();
  else if(inr(p,GO))akt=()=>{if(S.work&&!S.work.yari&&!S.work.staff)say("Dükkân çırakta.");else if(S.staff)dukkanKart();else{devral();morning()}};
  else if(inr(p,JOB))akt=()=>nakliyeKart();
  else if(inr(p,HELP))akt=()=>elemanKart();
