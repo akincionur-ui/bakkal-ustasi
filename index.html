@@ -418,7 +418,7 @@ let last;function loop(now){const d=durdu?0:Math.min(.05,(now-(last??now))/1000)
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="4.0";
+const SURUM="4.1";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -906,7 +906,7 @@ function isletmeKart(k){const p=S.plots[k],T=TIP[p.t],up=T.kur*p.lv,btns=[];
  if(p.t==="ev")btns.push({t:p.lv<KATSON?`Kat çık: ${p.lv+1}. kat · ${tl(katB(p))}`:"En yüksek kat",sub:p.lv<KATSON?need(katB(p))||`Günlük gelir ${tl(T.gelir*(p.lv+1))} olur`:"",ok:p.lv<KATSON&&S.money>=katB(p),fn:()=>{S.money-=katB(p);p.lv++;beep(700,.15);return"yine"}});
  const iade=Math.round((p.t==="ev"?(T.kur+KATUCRET*(p.lv-1))*.85:T.kur*p.lv*.3));btns.push({c:"#a23b32",t:`${p.t==="ev"?"Evi sat":"Kapat ve devret"} · +${tl(iade)}`,sub:p.t==="ev"?"Kira geliri biter":"Kirası biter",fn:()=>{const ad=p.t==="ev"?"Evi satmak":"Bu işletmeyi kapatmak";card={t:"Emin misin?",lines:[`${ad} istiyorsun. Geri alınamaz.`,`Kasaya ${tl(iade)} girer.`],btns:[{t:"Vazgeç",fn:()=>"yine"},{c:"#a23b32",t:p.t==="ev"?"Evet, sat":"Evet, kapat",fn:()=>{S.money+=iade;delete S.plots[k];S.depo=isletme("depo").length?1:0}}],k};return"yeni-kart"}},close);
  if(malli(p)){const n=malAdet(p),f=n*gunMal(p);btns.unshift({t:n?`Toptancıdan mal al · ${tl(f)}`:"Toptancıdan mal al",sub:n?`${n} günlük ${MALAD[p.t]}`:stokGun(p)>=3?"Depo dolu":`Paran yetmiyor · 1 günlük ${tl(gunMal(p))}`,ok:n>0,fn:()=>{malAl(p);beep(700,.15);save();return"yine"}})}
- if(malli(p)){const u=KADRO.tezgahtar;btns.splice(1,0,p.eleman?{t:"Yetkiliyi görevden al",sub:"Malı yine sen alırsın",fn:()=>{p.eleman=false;return"yine"}}:{t:`Bu işe yetkili ata · ${tl(u.ise)}`,sub:need(u.ise)||`${tl(u.maas)}/gün · ciro %25 artar, malı o alır`,ok:S.money>=u.ise,fn:()=>{S.money-=u.ise;p.eleman=true;yetkiliAl();beep(700,.15);return"yine"}})}
+ if(malli(p)){const u=KADRO.tezgahtar,Gy=grupBul(k),n=Gy.length,vr=Gy.every(j=>S.plots[j].eleman),ise=u.ise*n,mas=u.maas*n,kisi=n>1?` (${n} kişi)`:"";btns.splice(1,0,vr?{t:`Yetkilileri görevden al${kisi}`,sub:"Malı yine sen alırsın",fn:()=>{for(const j of Gy)S.plots[j].eleman=false;return"yine"}}:{t:`Bu işe yetkili ata${kisi} · ${tl(ise)}`,sub:need(ise)||`${tl(mas)}/gün · ciro %25 artar, malı onlar alır`,ok:S.money>=ise,fn:()=>{S.money-=ise;for(const j of Gy)S.plots[j].eleman=true;yetkiliAl();beep(700,.15);return"yine"}})}
  const gn=grupBul(k).length;card={t:gn>1?`${devAd(p.t)} · ${gn} bina`:p.t==="ev"?`Ev · ${p.lv} katlı`:`${T.ad} · seviye ${p.lv}`,lines:[...(gn>1?[`Birleşik iş yeri: kazanç %${15*Math.min(3,gn-1)} fazla.`]:[]),...(malli(p)?[...(sorumlu(p)?[stokGun(p)?"Malı yetkili alıyor.":"Yetkili alamadı: kasada para yetmiyor."]:[]),stokGun(p)?`${stokGun(p)} günlük ${MALAD[p.t]} var.`:"Mal bitti: almazsan kazanç yok."]:[]),p.t==="ev"?`Kiracıların her gün ${tl(T.gelir*p.lv)} ödüyor.`:p.own?"Tapulu: kira yok.":`Ev sahibine günlük ${tl(kiraOf(p))} kira ödüyorsun.`,T.info],btns,id:"plot",k}}
 function elemanKart(){const btns=[],maas=KADRO.tezgahtar.maas;
  if(S.staff)btns.push({t:"Elemanı çıkar",sub:"Dükkânı yine sen işletirsin",fn:()=>{devral();S.tec=0;S.yetki=false;S.staff=false;startStaff()}});
@@ -967,18 +967,24 @@ function konteyner(a,b,c){box(a,b,22,11,10,c,shade(c,1.1));for(let i=1;i<6;i++){
 /* bina türleri */
 function bina(o){const w=o.w,z=o.z,key=[o.id,o.t||"",o.c,z,w,o.awn||"",o.gx,o.gy].join();
  return sprite(key,w+110,z+w+50,w/2+10,z+w/2+28,()=>{const r=tohum(((o.gx+90)*131+(o.gy+90)*977)*7+3);
+  if(o.t==="ev"&&z-4>64){const y=z-4;kule(w*.7,y,o.c,r,4);return}
   if(o.t==="ev"){const y=z-4;golge(w*.7,y);govde(w*.7,y,o.c);pencereler(w*.7,y,r);kiremit(w*.7,y,13);return}
   if(o.t==="garaj"){diamond(0,0,w+12,w/2+6,"#8b8a86");golge(w*.6,z);x.save();x.translate(-10,-6);govde(w*.66,z,o.c);besik(w*.66,z,"#9aa4ac");const R=YUZ(w*.66,1);for(const u of[.1,.55]){dortgen(R,u,u+.34,0,15,"#3a4046");for(let v=3;v<15;v+=3)cizgi(...R(u,v),...R(u+.34,v),"#ffffff22",.6)}x.restore();
    aracCiz(14,14,.62,"#c99a2e");aracCiz(28,6,.62,"#6f7f8c");return}
   if(o.t==="liman"){diamond(0,0,w+16,w/2+8,"#8f8b82");golge(w*.7,z);x.save();x.translate(-6,-8);govde(w*.68,z-6,o.c);besik(w*.68,z-6,"#8e9aa3");const R=YUZ(w*.68,1);dortgen(R,.25,.75,0,14,"#33393f");x.restore();
    konteyner(-20,12,"#9a4a3e");konteyner(-2,21,"#3e688c");konteyner(-20,2,"#b08a36");konteyner(14,13,"#56775a");
    for(const q of[22,34]){cizgi(q,8,q,-38,"#c8922c",2.4)}cizgi(12,-38,46,-38,"#d9a23a",3);cizgi(28,-38,28,-18,"#333",.8);konteyner(28,-12,"#9a4a3e");return}
+  if(z>64&&o.id!=="ev"&&o.t!=="depo"&&o.t!=="firin"){kule(w,z,o.c,r,24,()=>vitrin(w,o.awn||"#9c4239"));return}
   golge(w,z);govde(w,z,o.c);
   if(o.id==="ev"){pencereler(w,z,r);if(z<34)kiremit(w,z,11,["#a9553c","#8f4a37","#b5683f"][Math.floor(r()*3)]);else duzCati(w,z,o.c,r);if(z>110){cizgi(0,-z-6,0,-z-34,"#9aa4ac",2);el(0,-z-35,2.2,2.2,"#e04b3a")}
    const R=YUZ(w,1);dortgen(R,.42,.56,0,9,"#4a3628");return}
   if(o.t==="depo"){besik(w,z,"#96a0a6");const R=YUZ(w,1);dortgen(R,.15,.7,0,17,"#41474d");for(let v=3;v<17;v+=3)cizgi(...R(.15,v),...R(.7,v),"#ffffff22",.6);for(const[a,b]of[[26,16],[34,11],[28,8]])box(a,b,11,5.5,7,"#b3854f");return}
   pencereler(w,z,r,24);if(o.t==="firin"){kiremit(w,z,12);box(-w*.2,-z-4,9,4.5,14,"#8d5b45");for(let i=0;i<3;i++)el(-w*.2+i*4,-z-24-i*6,4+i*1.6,3+i,"#ffffff55")}else duzCati(w,z,o.c,r);
   if(z>110){cizgi(0,-z-6,0,-z-34,"#9aa4ac",2);el(0,-z-35,2.2,2.2,"#e04b3a")}vitrin(w,o.awn||"#9c4239")})}
+function kule(w,z,c,r,taban,tabanFn){const T=z<=130?[[w,Math.round(z*.55)],[w*.8,z-Math.round(z*.55)]]:[[w,Math.round(z*.42)],[w*.82,Math.round(z*.31)],[w*.62,z-Math.round(z*.42)-Math.round(z*.31)]];
+ golge(w,z);let acc=0;T.forEach(([tw,th],i)=>{x.save();x.translate(0,-acc);govde(tw,th,c);pencereler(tw,th,r,i?4:taban);
+  if(i<T.length-1){diamond(0,-th,tw+3,tw/2+1.5,shade(c,1.2));diamond(0,-th,tw-7,tw/2-3.5,shade(c,.92));for(const[u,v]of[[-tw*.2,-th],[tw*.18,-th+2]])box(u,v,7,3.5,3,"#b9bcbf")}else duzCati(tw,th,c,r);x.restore();if(i===0&&tabanFn)tabanFn();acc+=th});
+ if(z>110){cizgi(0,-acc-6,0,-acc-34,"#9aa4ac",2);el(0,-acc-35,2.2,2.2,"#e04b3a")}}
 function aracCiz(a,b,k,c,yon=1){const P=(dx,dy)=>[a+dx*k*yon,b+dy*k];el(a+4*k,b+9*k,26*k,9*k,"#0c120e40");
  const kutu=(dx,dy,w,h,z,col)=>{const[p,q]=P(dx,dy),L=[p-w/2*k,q],B=[p+0,q+h/2*k],R=[p+w/2*k,q],T=[p,q-h/2*k],Z=z*k,U=v=>[v[0],v[1]-Z];
   poly([L,B,U(B),U(L)],shade(col,.7));poly([B,R,U(R),U(B)],shade(col,1));poly([U(L),U(B),U(R),U(T)],shade(col,1.18))};
@@ -1050,6 +1056,7 @@ const RIHTIM=[[9.4,5],[9.4,7.2],[10.2,3.8],[10.2,8.4],[11,6]];
 function gemiler(){return(S.port?.gemi||[]).map((g,i)=>{const k=g.yol?1-g.yol.left/g.yol.sure:0,[gx,gy]=RIHTIM[i],uz=g.yol?Math.sin(k*Math.PI)*5:0;return{g,gx:gx+uz,gy:gy+uz*.15*(i%2?1:-1)}})}
 /* birleşik binanın bir parçası: karoyu tam doldurur, komşusuyla bitişik görünür */
 function devBina(o){const z=o.z,w=84;return sprite(["dev",o.t,z,o.gx,o.gy].join(),w+40,z+w+30,w/2+20,z+w/2+8,()=>{const r=tohum(((o.gx+90)*131+(o.gy+90)*977)*7+5);
+ if(z>64){kule(w,z,o.c,r,24,()=>vitrin(w,o.awn||"#9c4239"));return}
  govde(w,z,o.c);pencereler(w,z,r,24);vitrin(w,o.awn||"#9c4239");
  diamond(0,-z,w+1,w/2+.5,shade(o.c,1.18));diamond(0,-z,w-16,w/2-8,"#77746d");
  box(-10,-z-1,16,8,7,"#8e9aa3","#b4bec6");el(14,-z+4,11,5,"#41586a");el(14,-z+1,8,4,"#8fc3da")})}
@@ -1095,7 +1102,7 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  rr(HBTN.a,HBTN.b,HBTN.w,HBTN.h,"#8a6427",8);tx("Harita",HBTN.a+HBTN.w/2,HBTN.b+15,12,"#fff");if(S.kriz>0){rr(130,164,100,22,"#b3261e",8);tx(`KRİZ · ${S.kriz} gün`,180,175,11,"#fff")}
  {const m=siradaki();if(m){rr(SBTN.a,SBTN.b,SBTN.w,SBTN.h,"#1a222bee",8);fit(yapiAcik(m)?`Sırada: ${m.ad} · kur`:`Sırada: ${m.ad} · ${sartDurum(m)}`,SBTN.a+SBTN.w/2,SBTN.b+15,SBTN.w-10,10,"#e0bd75")}}
  rr(6,6,348,74,"#1a222bf2",8);{const l=seviye();rr(244,9,42,22,"#e0bd75",8);tx(`Sv ${l}`,265,20,13,"#1a222b")}fit(S.name||"",172,20,120,16,"#fff");tx(`${unvan().toUpperCase()} · v${SURUM}`,172,37,9,"#8f9ba7");rr(PEN.a,PEN.b,PEN.w,20,"#24705a",6);tx("Panel",PEN.a+29,PEN.b+10,11,"#fff");
- tx(`${label(S.day)} · ${saatYazi(anlik())}${S.debt?" · borç":""}`,16,53,11,"#c9d2dc","left");tx(`${tl(S.money||0)}`,344,53,15,S.money<0?"#ff8a7a":"#e0bd75","right");
+ tx(`${label(S.day)} · ${saatYazi(anlik())}${calisan()?` · ${calisan()} çalışan`:""}`,16,53,11,"#c9d2dc","left");tx(`${tl(S.money||0)}`,344,53,15,S.money<0?"#ff8a7a":"#e0bd75","right");
  {const l=seviye(),a=XPGEREK(l),b=XPGEREK(l+1),p=clamp((xpPuan()-a)/(b-a),0,1);rr(16,62,328,12,"#2a3340",5);rr(16,62,Math.max(10,328*p),12,"#c99a3e",5);tx(`Sv ${l+1}'e %${Math.floor(p*100)}`,180,68,8,"#fff")}
  if(S.bossAktif){rr(12,83,336,17,"#1a222bee",6);tx(`Sen ${benimSayi()}`,20,91.5,10,"#7fe0b4","left");tx(S.kazandi?"ŞEHİR SENİN":`ŞEHİR YARIŞI · hedef ${YARIS}`,180,91.5,9,"#e0bd75");tx(`Demir ${demirSayi()}`,340,91.5,10,"#ff9a8a","right")}
  if(S.news){const ny=S.bossAktif?103:85;rr(12,ny,336,20,"#1a222bee",8);fit(S.news,180,ny+10,318,11,"#f0a097")}
@@ -1152,6 +1159,7 @@ const ARAC={araba:{ad:"Araba",al:30000,kira:1500,bakim:300,sinif:1,is:"Küçük 
  kamyonet:{ad:"Kamyonet",al:80000,kira:3000,bakim:600,sinif:2,is:"Orta yük",c:"#4e6d57"},
  kamyon:{ad:"Kamyon",al:120000,kira:5000,bakim:1200,sinif:3,is:"Ağır yük, en çok para",c:"#c99a2e"}};
 const adet=r=>r==="tezgahtar"?(S.staff?1:0):S.crew?.[r]||0;
+const calisan=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r),0)+isElemanlari()+(S.sevk?1:0);
 const isElemanlari=()=>Object.values(S.plots||{}).filter(p=>p.eleman).length;
 const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0);
 const seviyeTop=t=>isletme(t).reduce((n,p)=>n+p.lv,0);
