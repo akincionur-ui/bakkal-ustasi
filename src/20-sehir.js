@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.25";
+const SURUM="5.26";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -585,6 +585,7 @@ const IMP_HEDEF=[{ad:"Sermaye 2 milyar TL",v:()=>sermaye(),h:2e9,f:n=>tl(n)},{ad
 function hedefBolumu(sat){return `<h3>Büyük hedef: Ticaret İmparatoru${prestij()?` · prestij ${prestij()}`:""}</h3>`+IMP_HEDEF.map(q=>{const ok=q.v()>=q.h;return sat(q.ad,ok?"✓ tamam":`${q.f(Math.round(Math.min(q.v(),q.h)))} / ${q.f(q.h)}`,ok?"arti":"")}).join("")+(S.imparator?sat("Ticaret İmparatoru","unvanı aldın","arti"):"")}
 function imparatorKontrol(){if(S.imparator||card||S._hk===S.day)return false;S._hk=S.day;if(!IMP_HEDEF.every(q=>q.v()>=q.h))return false;S.imparator=true;try{localStorage.setItem("tezgah-prestij",String(prestij()+1))}catch{}
  gazeteGoster(`${S.name||"Patron"} TİCARET İMPARATORU oldu!`,`${S.sehirAd||"Şehir"} artık senin. Prestij puanı kazandın: yeni oyunlarda +%5 kazanç ve başlangıç parası.`,[{c:"#8a6427",t:"Oyuna devam et",fn:()=>{}},{c:"#2b6f9c",t:"Yeni oyun (bunu sakla)",sub:slotBos()?"Prestij bonusuyla baştan başla":"Önce bir kayıt yuvası boşalt",ok:!!slotBos(),fn:()=>{save();localStorage.setItem(SLOT(slotBos()),JSON.stringify(S));sifirla();return"yeni"}}],"Ticaret İmparatoru");return true}
+function yapiBolumu(sat,dug){return `<h3>Büyük yapılar</h3>`+YAPILAR.map(m=>{const var_=yapiVar(m),ac=yapiAcik(m);const d=var_?"yapıldı":ac?`açık · yapım ${tl(m.f)}`:`kilitli · ${sartDurum(m)}`;return sat(m.ad,d,var_?"arti":ac?"":"")+(var_?"":dug("yapi_git",m.id,ac?"Yerine git, yap":"Şartlar ve yeri gör",true,""))}).join("")}
 function erkenSavas(){if(S.day<2||S.day>16||S.fiyatSavasi>=S.day||Math.random()>.35)return;const r=activeRivals();if(!r.length)return;const ad=r[rnd(r.length)].ad,c=Math.max(500,Math.round(S.money*.08/100)*100);S.fiyatSavasi=S.day+2;
  gazeteGoster(`${ad} fiyatları kırdı: kuyruk onlarda`,"Mahallede indirim savaşı başladı. İki hafta cirona %25 düşecek. Karşı kampanya yaparsan müşteriyi geri alırsın.",[{c:"#8a6427",t:`Karşı kampanya · ${tl(c)}`,sub:need(c)||"Savaş biter, itibarın artar",ok:S.money>=c,fn:()=>{S.money-=c;S.fiyatSavasi=0;S.rep=Math.min(100,(S.rep||0)+3);S.news=`${ad}'a karşı kampanya tuttu!`;beep(880,.2)}},{t:"Bekle",fn:()=>{}}],ad)}
 function vardiyaEkle(satis,ek,mal,sure){if(S.staff&&sure>=VARDIYA/2)S.tec=(S.tec||0)+1;S.gun.sales+=satis;S.gun.extra+=ek;S.gun.mal+=mal;S.saat+=sure;S.jobs=isler();S.rented=false;const son=S.saat>=GUNSON?gunSonu():null;yetkiliAl();return son}
