@@ -96,12 +96,12 @@ function things(){const L=[],used=new Set();const gorunur=(gx,gy)=>{const{a,b}=i
     add(ARSALAR[k],{id:"plot",k,t:p.t,dev:true,tab:S.plots[G.slice().sort()[0]].tab||0,adT:S.plots[G.slice().sort()[0]].ad,c:T.c,awn:T.awn,w:84,z:T.z+12+8*Math.min(3,G.length-1)+(lv-1)*8,me:true,grup:G,bos:G.some(j=>malli(S.plots[j])&&!stokGun(S.plots[j]))});continue}
    add(ARSALAR[k],{id:"plot",k,t:p.t,tab:p.tab||(p.neon?4:0),adT:p.ad||T.ad,ad:`${p.ad||T.ad}${p.lv>1?" "+p.lv:""}${malli(p)&&!stokGun(p)?" · MAL YOK":""}`,c:T.c,z:T.z+(p.lv-1)*(p.t==="ev"?15:12),w:70,awn:T.awn,me:true})}
    else add(ARSALAR[k],S.taken?.[k]?(S.taken[k]==="d"?{id:"plot",k,ad:"Demir",c:"#6a3a40",z:42,w:68,awn:"#2c1a1d"}:{id:"plot",k,ad:S.taken[k]==="r"?"Rakip":S.taken[k],c:["#7b6f78","#6f7f8c","#8a7a62","#6c7f73","#85707f"][S.taken[k].length%5],z:24+(S.taken[k].length%3)*8,w:66}):S.ihaleYer?.k===k&&S.ihaleYer.tip?{id:"plot",k,t:S.ihaleYer.tip,ad:"İHALE · "+TIP[S.ihaleYer.tip].ad,c:TIP[S.ihaleYer.tip].c,awn:TIP[S.ihaleYer.tip].awn,z:TIP[S.ihaleYer.tip].z+12,w:70}:{id:"plot",k,lot:true})}
- for(const a of AVMLER)if(S.avm?.[a.id])add(a.g,{id:"avm",av:a.id,ad:`${S.name||""} AVM`,c:"#d8d2c4",z:40+S.avm[a.id].lv*16,w:150,me:true});
+ for(const a of avmListe())if(S.avm?.[a.id])add(a.g,{id:"avm",av:a.id,ad:`${S.name||""} AVM`,c:"#d8d2c4",z:40+S.avm[a.id].lv*16,w:150,me:true});
  add(LG,{id:S.port?"port":"portyeri",z:S.port?60:20,me:true});
  for(const m of YAPILAR){if(m.id==="merkez"){if(S.yapi?.merkez&&S.merkezG)add(S.merkezG,{id:"yapi",m,z:360,ad:m.ad,me:true});continue}add(m.g,yapiVar(m)?{id:"yapi",m,z:m.id==="hastane"?84:50,ad:m.ad,me:true}:{id:"yapiyeri",m,z:20})}
  for(const m of SEMTLER)if(!semtAcik(m.id)){[...m.arsa].forEach(k=>add(ARSALAR[k],{id:"kilit",lot:true,sm:m}));add(m.tabela,{id:"tabela",lot:true,sm:m})}
  for(const r of RIVALS)if(!S.yikik?.[r.ad]&&(!r.semt||semtAcik(r.semt)))add(r.g,S.alinan?.[r.ad]?{id:"rakip",ad:r.ad+" · senin"+((S.alinanLv?.[r.ad]||1)>1?" "+S.alinanLv[r.ad]+" kat":""),c:r.c,z:(r.gun>1?44:32)+((S.alinanLv?.[r.ad]||1)-1)*14,w:70,awn:shade(r.c,.75),r,me:true}:rakipAcik(r)?{id:"rakip",ad:r.ad,c:r.c,z:r.gun>1?44:32,w:70,awn:shade(r.c,.75),r}:{id:"bos",lot:true});
- for(const a of AVMLER)if(S.avm?.[a.id])for(const k of a.arsa)used.add(ARSALAR[k].join());
+ for(const a of avmListe())if(S.avm?.[a.id])for(const k of a.arsa)used.add(ARSALAR[k].join());
 
  for(const m of YAPILAR)for(const g of m.kare||[])used.add(g.join());
  for(const id in SEHIRLER){const H=SEHIRLER[id],acik=sehirAcik(id);
