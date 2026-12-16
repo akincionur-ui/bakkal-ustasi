@@ -135,7 +135,7 @@ function placeOrder(){spent=orderTotal();const kinds=Object.keys(order).filter(k
  if(!kinds.length&&!old.length){if(!PRODUCTS2.some(k=>S.stock[k]>0)){say("Raf boş! Önce mal al.");return}avail=PRODUCTS2.slice();serve();return}
  S.money-=spent;kinds.forEach(k=>{S.stock[k]=(S.stock[k]||0)+order[k]*pack1(k);if(LIFE[k])(S.lots[k]??=[]).push([order[k]*KOLI,S.day])});order={};
  const list=[...old.map(k=>({k,old:true,n:S.expired[k]})),...kinds.map(k=>({k}))].sort(()=>Math.random()-.5);
- let yeni=0,eski=0;M={items:list.map(o=>{if(o.old)return{...o,a:30+38*eski++,b:272};const i=yeni++;return{...o,a:30+(i%7)*50,b:340+Math.floor(i/7)*50}})};C={phase:"stock",mood:100,in:1};save();if(auto){M.items.forEach(i=>i.done=true);openShop();return}say(old.length?"Tarihi geçeni çöpe at, yenileri diz.":"Sevkiyat geldi. Ürünleri rafa yerleştir.")}
+ let yeni=0,eski=0;M={items:list.map(o=>{if(o.old)return{...o,a:30+38*eski++,b:272};const i=yeni++;return{...o,a:30+(i%7)*50,b:340+Math.floor(i/7)*50}})};C={phase:"stock",mood:100,in:1};save();if(auto||S.otoDiz){M.items.forEach(i=>i.done=true);openShop();return}say(old.length?"Tarihi geçeni çöpe at, yenileri diz.":"Sevkiyat geldi. Ürünleri rafa yerleştir.")}
 const shelfSlot=i=>({a:12+(i%3)*114,b:70+Math.floor(i/3)*92,w:108,h:80}),TRASH={a:240,b:162,w:114,h:118};
 function openShop(){const missing=M.items.filter(i=>!i.old&&!i.done).map(i=>i.k);avail=PRODUCTS2.filter(k=>!missing.includes(k));
  const left=M.items.filter(i=>i.old&&!i.done).length;S.rep=Math.max(0,S.rep-5*left);S.expired={};save();
@@ -231,7 +231,7 @@ function drawStock(){x.fillStyle="#161c24";x.fillRect(0,0,360,640);tx("Gelen yen
  rr(6,292,348,226,"#a8773f",10);tx("KAMYONDAN YENİ GELEN MAL",180,306,11,"#fff");
  if(M.items.some(o=>o.old&&!o.done)){rr(6,242,228,49,"#f6c9c4",8);tx("Raftan kalan bozuk mal → ÇÖPE",120,248,9,"#8a1c14")}
  M.items.filter(o=>!o.done&&o!==drag?.stock).forEach(o=>stockItem(o,o.a,o.b));
- rr(50,556,260,52,"#1f7a5a",16);tx("Kepengi aç",180,582,18,"#fff");if(drag?.stock)stockItem(drag.stock,drag.p.x,drag.p.y-30);
+ rr(50,556,128,52,"#b07a1f",16);tx("Hepsini diz",114,573,14,"#fff");tx("ve kepengi aç",114,592,10,"#ffe9bd");rr(186,556,124,52,"#1f7a5a",16);tx("Kepengi aç",248,582,15,"#fff");rr(236,8,118,26,S.otoDiz?"#1f7a5a":"#3a424d",8);tx(S.otoDiz?"Hep otomatik: AÇIK":"Hep otomatik: KAPALI",295,21,9,"#fff");tx("(dokun: tek dokunuşla diz)",180,516,9,"#9fb0c0");if(drag?.stock)stockItem(drag.stock,drag.p.x,drag.p.y-30);
  if(msgT>0){rr(20,524,320,26,"#e9edf1",8);tx(msg,180,537,12,"#15191e")}}
 function stockItem(o,a,b){x.save();x.translate(a,b);x.scale(.62,.62);item({k:o.k},0,0);x.restore();if(o.old){rr(a-15,b+10,30,13,"#c0261c",3);tx(`×${o.n}`,a,b+17,9,"#fff")}}
 function book(){rr(30,210,300,220,"#fdfaf0",8);x.strokeStyle="#9bb8d8";x.lineWidth=1;for(let y=260;y<420;y+=28){x.beginPath();x.moveTo(44,y);x.lineTo(316,y);x.stroke()}
@@ -339,7 +339,7 @@ cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const 
   const i=tabItems().findIndex((k,i)=>inr(p,row(i)));if(i<0)return;const k=tabItems()[i],c=row(i);
   if(p.x>c.a+300){if(orderTotal()+koli(k)<=S.money){order[k]=(order[k]||0)+1;beep(600,.05)}else say("Paran yetmiyor.")}
   else if(p.x>c.a+222&&p.x<c.a+266&&order[k]){order[k]--;beep(300,.05)}return}
- if(ph=="stock"){if(inr(p,{a:50,b:556,w:260,h:52})){openShop();return}const o=M.items.find(o=>!o.done&&near(p,o,25,26));if(o)drag={stock:o,p};return}
+ if(ph=="stock"){if(inr(p,{a:50,b:556,w:128,h:52})){M.items.forEach(i=>{if(!i.done)i.done=i.old?"trash":true});beep(600,.1);openShop();return}if(inr(p,{a:186,b:556,w:124,h:52})){openShop();return}if(inr(p,{a:236,b:8,w:118,h:26})){S.otoDiz=!S.otoDiz;save();say(S.otoDiz?"Bundan sonra mallar otomatik dizilir.":"Raf dizme elle.");return}const o=M.items.find(o=>!o.done&&near(p,o,25,26));if(o)drag={stock:o,p,from:{x:p.x,y:p.y}};return}
  if(Math.hypot(p.x-26,p.y-49)<24){soundTest();return}
  const qi=Q.findIndex((q,i)=>Math.hypot(p.x-face(i).a,p.y-face(i).b)<31);
  if(qi>-1&&ph!="bye"){const nw=Q[qi];Q[qi]=C;C=nw;drag=null;cut=null;pour=false;ink=null;beep(600,.08);say("Ona bakıyorsun.");return}
@@ -364,7 +364,7 @@ function scan(it){if(it.old&&C.careful){C.mood-=15;S.rep=Math.max(0,S.rep-4);bee
 cv.onpointerup=e=>{const p=pos(e);pour=false;if(cut!=null){finishCut();return}
  if(ink?.on){ink.on=false;if(ink.len>100){S.book.push({amt:C.total,day:S.day});served++;save();say("Yazdım. Hayırlı işler!");leave();ink=null}return}
  if(!drag)return;const d=drag;drag=null;const q={x:p.x,y:p.y-30};
- if(d.stock){const o=d.stock;if(inr(q,TRASH)||inr(p,TRASH)){o.done="trash";o.a=-99;if(!o.old){gain(-20,"Sağlam malı attın!")}else beep(600)}
+ if(d.stock){const o=d.stock;if(d.from&&Math.hypot(p.x-d.from.x,p.y-d.from.y)<10){o.done=o.old?"trash":true;if(o.old)o.a=-99;beep(520,.06);return}if(inr(q,TRASH)||inr(p,TRASH)){o.done="trash";o.a=-99;if(!o.old){gain(-20,"Sağlam malı attın!")}else beep(600)}
   else{const i=CAT.findIndex((c,i)=>inr(q,shelfSlot(i)));if(i>=0){if(catOf(o.k)!=i)say("Yanlış reyon.");else if(o.old){say("Tarihi geçmiş! Rafa olmaz, çöpe at.");beep(150,.3)}else{o.done=true;beep(500,.08)}}}}
  else if(d.it&&Math.hypot(p.x-d.from.x,p.y-d.from.y)<10){if(!d.it.scan&&!swap(d.it)&&LIFE[d.it.k]>1)say("Rafta başka tarihlisi yok.")}
  else if(d.it){if(S.up.cirak&&d.it.scan)pack(d.it);else if(!inr(p,SCAN)&&inr(q,{a:BAG.a-10,b:BAG.b-45,w:BAG.w+20,h:BAG.h+55}))place(d.it,q);else if(!inr(q,SCAN)&&q.y>215&&q.y<430){d.it.a=Math.max(30,Math.min(200,q.x));d.it.b=q.y}}
@@ -422,7 +422,7 @@ function loop_(now){if(last!=null&&!document.hidden&&C.phase!=="name"){const r_=
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.23";
+const SURUM="5.24";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
