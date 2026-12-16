@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.21";
+const SURUM="5.22";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -303,6 +303,7 @@ function olayAc(){const keys=Object.keys(S.plots),mallar=isletme().filter(malli)
 function heyecanTick(d){if(C.phase!=="city"||PNL||!d||S.bankrupt)return;
  if(card){if(card.guncelle){card.sure-=d;card.guncelle(d)}return}
  if(S.rapor){raporKart();return}
+ if(MCbek&&!MC){MC=mcBaslat(MCbek);MCbek=null;beep(520,.2);return}if(MC)return;
  if(S.macRapor){const q=S.macRapor;S.macRapor=null;card={t:q.t,lines:q.lines,btns:[{t:"Tamam",fn:()=>{}}]};beep(660,.4);return}
  if(yarisKontrol()||sehirKontrol()||yapiKontrol())return;
  const H=(S.h??={boss:150,ihale:120,olay:75});
@@ -479,6 +480,7 @@ function macOyna(gun){if(!yapiVar(STADM))return;const T=takim(),opp=ligRakip(),p
  S.money+=topl;defterYaz("Maç günü geliri",topl);T.o++;if(son==="G")T.g++;else if(son==="B")T.b++;T.son=son;T.para=(T.para||0)+topl;
  const sk=`${T.ad} ${a} - ${b} ${opp.ad}`;ligIsle(opp,son,a,b);
  S.macRapor={t:"MAÇ GÜNÜ",lines:[sk,son==="G"?"Şehir sevinçten çıldırdı!":son==="B"?"Beraberlik, taraftar kararsız.":"Yenildik, ama taraftar yanımızda.",`Seyirci: ${seyirci.toLocaleString("tr-TR")} kişi · Lig: ${ligSira()}. sıra`,`Bilet geliri: ${tl(bilet)}`,C.n?`Çevre kafe ve dükkânlar (${C.n}): ${tl(cevre)}`:"Çevrene kafe, pastane kurarsan maç günü daha çok kazanırsın."]};
+ MCbek={ad:T.ad,opp:opp.ad,a,b,son,seyirci,sira:ligSira()};
  S.news=`Maç günü: ${a}-${b} · +${tl(topl)}`}
 function stadKart(){const T=takim(),L=stadLv(),C=stadCevre(),nx=STAD[L];
  const sf=S.sponsor?.forma,ss=S.sponsor?.stad;card={t:ss?`${ss.firma} Arena`:`${T.ad} · Stadyum`,iki:true,lines:[`Seviye ${L}/5 · ${stadKap().toLocaleString("tr-TR")} kişilik`,`Lig ${ligSira()}. sıra · Güç ${T.guc}/100 · ${T.o} maç: ${T.g} G ${T.b} B ${T.o-T.g-T.b} M`,`Çevrede ${C.n} kafe/dükkân · maç başı +${tl(C.b)}`,"Her hafta bir maç oynanır.",sf?`Forma: ${sf.firma} · +${tl(sf.gelir)}/hafta · ${Math.max(0,sf.bit-S.day)} hafta`:"Forma sponsoru yok (teklif bekleniyor)",ss?`Stadyum adı: ${ss.firma} · +${tl(ss.gelir)}/hafta · ${Math.max(0,ss.bit-S.day)} hafta`:"Stadyum adı sponsoru yok"],
