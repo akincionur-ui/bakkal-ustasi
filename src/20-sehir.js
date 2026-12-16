@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.29";
+const SURUM="5.30";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -383,6 +383,7 @@ function parselKart(id,n){const H=SEHIRLER[id],v=S.sehir?.[id]?.[n];
 const sehirKilit=id=>{const H=SEHIRLER[id];return{ad:H.ad,kisa:H.ac?"Liman Sv 4":tl(H.sart),sart:()=>H.sartYazi||`Sermayen ${tl(H.sart)} olunca açılır.`,durum:()=>H.ac?`Liman seviyen ${S.port?.lv||0}.`:`Sermayen şu an ${tl(sermaye())}.`,ek:"Büyük yatırımlar: kazandırır da batırır da."}};
 /* boş araziler ve yıkılan evlerin yeri: satın alınınca tapulu arsa olur */
 const ARAZI=250000,YIKIM=50000;let DOLU=new Set();
+function rezervKart(r){const gx=r.g[0],gy=r.g[1],f=araziBedel(gx,gy)*2;card={t:"Ayrılmış arsa",lines:[`Buraya ${r.semt?"bölge açılınca":"hafta "+r.gun+"'de"} bir rakip şirket yerleşecek.`,"Şimdi sen alırsan rakip yerleşemez, arsa senin olur."],btns:[{c:"#8a6427",t:`Arsayı şimdi al · ${tl(f)}`,sub:need(f)||"Tapulu arsan olur",ok:S.money>=f,fn:()=>{S.money-=f;const k=araziAl(gx,gy,f);S.news="Ayrılmış arsayı kaptın.";beep(660,.2);arsaKart(k);return"yeni-kart"}},close]}}
 const ozelMi=k=>!!S.ozel?.[k];
 const araziBedel=(gx,gy)=>{const ky=kiyiXY(gx,gy);return Math.round(ARAZI*(1+Object.keys(S.ozel||{}).length/6)*(ky?3*(1+.1*(S.sahilRakip||0)):1)/10000)*10000};
 function araziAl(gx,gy,b){const k="Z"+gx+"_"+gy;(S.ozel??={})[k]=[gx,gy];(S.araziBdl??={})[k]=b||ARAZI;ARSALAR[k]=[gx,gy];return k}

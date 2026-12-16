@@ -422,7 +422,7 @@ function loop_(now){if(last!=null&&!document.hidden&&C.phase!=="name"){const r_=
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.29";
+const SURUM="5.30";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -803,6 +803,7 @@ function parselKart(id,n){const H=SEHIRLER[id],v=S.sehir?.[id]?.[n];
 const sehirKilit=id=>{const H=SEHIRLER[id];return{ad:H.ad,kisa:H.ac?"Liman Sv 4":tl(H.sart),sart:()=>H.sartYazi||`Sermayen ${tl(H.sart)} olunca açılır.`,durum:()=>H.ac?`Liman seviyen ${S.port?.lv||0}.`:`Sermayen şu an ${tl(sermaye())}.`,ek:"Büyük yatırımlar: kazandırır da batırır da."}};
 /* boş araziler ve yıkılan evlerin yeri: satın alınınca tapulu arsa olur */
 const ARAZI=250000,YIKIM=50000;let DOLU=new Set();
+function rezervKart(r){const gx=r.g[0],gy=r.g[1],f=araziBedel(gx,gy)*2;card={t:"Ayrılmış arsa",lines:[`Buraya ${r.semt?"bölge açılınca":"hafta "+r.gun+"'de"} bir rakip şirket yerleşecek.`,"Şimdi sen alırsan rakip yerleşemez, arsa senin olur."],btns:[{c:"#8a6427",t:`Arsayı şimdi al · ${tl(f)}`,sub:need(f)||"Tapulu arsan olur",ok:S.money>=f,fn:()=>{S.money-=f;const k=araziAl(gx,gy,f);S.news="Ayrılmış arsayı kaptın.";beep(660,.2);arsaKart(k);return"yeni-kart"}},close]}}
 const ozelMi=k=>!!S.ozel?.[k];
 const araziBedel=(gx,gy)=>{const ky=kiyiXY(gx,gy);return Math.round(ARAZI*(1+Object.keys(S.ozel||{}).length/6)*(ky?3*(1+.1*(S.sahilRakip||0)):1)/10000)*10000};
 function araziAl(gx,gy,b){const k="Z"+gx+"_"+gy;(S.ozel??={})[k]=[gx,gy];(S.araziBdl??={})[k]=b||ARAZI;ARSALAR[k]=[gx,gy];return k}
@@ -1186,7 +1187,7 @@ function things(){const L=[],used=new Set();const gorunur=(gx,gy)=>{const{a,b}=i
  add(LG,{id:S.port?"port":"portyeri",z:S.port?60:20,me:true});
  for(const m of YAPILAR){if(m.id==="merkez"){if(S.yapi?.merkez&&S.merkezG)add(S.merkezG,{id:"yapi",m,z:360,ad:m.ad,me:true});continue}add(m.g,yapiVar(m)?{id:"yapi",m,z:m.id==="hastane"?84:50,ad:m.ad,me:true}:{id:"yapiyeri",m,z:20})}
  for(const m of SEMTLER)if(!semtAcik(m.id)){[...m.arsa].forEach(k=>add(ARSALAR[k],{id:"kilit",lot:true,sm:m}));add(m.tabela,{id:"tabela",lot:true,sm:m})}
- for(const r of RIVALS)if(!S.yikik?.[r.ad]&&(!r.semt||semtAcik(r.semt)))add(r.g,S.alinan?.[r.ad]?{id:"rakip",ad:r.ad+" · senin"+((S.alinanLv?.[r.ad]||1)>1?" "+S.alinanLv[r.ad]+" kat":""),c:r.c,z:(r.gun>1?44:32)+((S.alinanLv?.[r.ad]||1)-1)*14,w:70,awn:shade(r.c,.75),r,me:true}:rakipAcik(r)?{id:"rakip",ad:r.ad,c:r.c,z:r.gun>1?44:32,w:70,awn:shade(r.c,.75),r}:{id:"bos",lot:true});
+ for(const r of RIVALS)if(!S.yikik?.[r.ad]&&!(S.ozel?.["Z"+r.g[0]+"_"+r.g[1]]&&!rakipAcik(r))&&(!r.semt||semtAcik(r.semt)))add(r.g,S.alinan?.[r.ad]?{id:"rakip",ad:r.ad+" · senin"+((S.alinanLv?.[r.ad]||1)>1?" "+S.alinanLv[r.ad]+" kat":""),c:r.c,z:(r.gun>1?44:32)+((S.alinanLv?.[r.ad]||1)-1)*14,w:70,awn:shade(r.c,.75),r,me:true}:rakipAcik(r)?{id:"rakip",ad:r.ad,c:r.c,z:r.gun>1?44:32,w:70,awn:shade(r.c,.75),r}:{id:"bos",lot:true,r});
  for(const a of avmListe())if(S.avm?.[a.id])for(const k of a.arsa)used.add(ARSALAR[k].join());
 
  for(const m of YAPILAR)for(const g of m.kare||[])used.add(g.join());
@@ -1315,7 +1316,8 @@ cv.addEventListener("pointerup",e=>{const q=pan;pan=null;if(!q||q.moved||C.phase
  if(hit?.id==="yapiyeri"&&!hit.m.kare){const d=(p.x-cam.x)/(TW/2),u=(p.y-cam.y)/(TH/2),c=iso(hit.gx,hit.gy);
   if(!((vv=>Math.round((u+d)/2)===vv[0]&&Math.round((u-d)/2)===vv[1])(gor(hit.gx,hit.gy)))&&!(Math.abs(p.x-c.a)<36&&p.y>c.b-40&&p.y<c.b-18)){const q=things().filter(o=>o.id==="ev"&&Math.abs(p.x-iso(o.gx,o.gy).a)<36&&p.y>iso(o.gx,o.gy).b-o.z-14&&p.y<iso(o.gx,o.gy).b+20).pop();hit=q}}
  {const d_=(p.x-cam.x)/(TW/2),u_=(p.y-cam.y)/(TH/2),r0=Math.round((u_+d_)/2),r1=Math.round((u_-d_)/2);
-  const ct=things().find(o=>o.id==="plot"&&o.k&&!S.plots[o.k]&&ozelMi(o.k)&&(v=>v[0]===r0&&v[1]===r1)(gor(o.gx,o.gy)));if(ct&&(!hit||hit.id==="plot"||hit.id==="park"||iso(ct.gx,ct.gy).b>iso(hit.gx,hit.gy).b))hit=ct}
+  const ct=things().find(o=>o.id==="plot"&&o.k&&!S.plots[o.k]&&ozelMi(o.k)&&(v=>v[0]===r0&&v[1]===r1)(gor(o.gx,o.gy)));if(ct&&(!hit||hit.id==="plot"||hit.id==="park"||iso(ct.gx,ct.gy).b>iso(hit.gx,hit.gy).b))hit=ct
+  const bo=ct?null:things().find(o=>o.id==="bos"&&o.r&&(v=>v[0]===r0&&v[1]===r1)(gor(o.gx,o.gy)));if(bo&&(!hit||hit.id==="plot"||hit.id==="park"||iso(bo.gx,bo.gy).b>iso(hit.gx,hit.gy).b)){rezervKart(bo.r);return}}
  {const bk=bosKaro(p);if(bk&&(!hit||hit.id==="park"||(hit.id==="ev"&&p.y>iso(hit.gx,hit.gy).b+6))){araziKart(...bk);return}}
  if(!hit)return;if(hit.id==="tabela"||hit.id==="kilit")kilitKart(hit.sm);else if(hit.id==="mine")dukkanKart();else if(hit.id==="avm")avmKart(hit.av);else if(hit.id==="yapi"||hit.id==="yapiyeri")yapiKart(hit.m);else if(hit.id==="parsel")parselKart(hit.sid,hit.n);else if(hit.id==="port")limanKart();else if(hit.id==="portyeri")card={t:"Liman yeri",lines:isletme("liman").length?["Antreponu açtın, limanı kurabilirsin."]:["Önce kıyıdaki arsaya Liman antreposu kur.",`Sonra büyük liman: ${tl(LIMAN_BEDEL)}.`],btns:[...(isletme("liman").length?[{c:"#8a6427",t:`Büyük liman kur · ${tl(LIMAN_BEDEL)}`,sub:need(LIMAN_BEDEL)||"Gemi alabilirsin",ok:S.money>=LIMAN_BEDEL,fn:()=>{limanKur()}}]:[]),close]};else if(hit.id==="ev")evKart(hit);else if(hit.id==="rakip"){if(S.alinan[hit.r.ad])alinanKart(hit.r);else rakipKart(hit.r.ad)}
  else if(S.plots[hit.k])isletmeKart(hit.k);else arsaKart(hit.k)});
