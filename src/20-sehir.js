@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.22";
+const SURUM="5.23";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -169,7 +169,7 @@ function rakipProfil(ad){const d=DEGER[ad];if(!d)return null;const h=hashAd(ad),
  return{n:Math.max(4,Math.round(Math.sqrt(d)/170+3+r(0)*4)),maas:Math.round(d*.02*(.22+r(1)*.18)/100)*100,borc:Math.round(d*r(2)*.22/1000)*1000,dava:Math.round(3+r(3)*14),grev:Math.round(2+r(4)*11),itibar:Math.round(45+r(5)*50)}}
 const alinanMaas=()=>Object.values(S.alinanKadro||{}).reduce((t,k)=>t+k.maas,0),alinanCalisan=()=>Object.values(S.alinanKadro||{}).reduce((t,k)=>t+k.n,0);
 const profilSatir=P=>[`${P.n} çalışan · haftalık maaş ${tl(P.maas)}`,`Devralınacak borç ${tl(P.borc)} · itibar %${P.itibar}`,`Dava riski %${P.dava} · grev riski %${P.grev}`];
-function alinanRisk(){for(const ad in S.alinan||{}){const P=S.alinanKadro?.[ad]||rakipProfil(ad);if(!P)continue;const g=alinanGelir(ad),r=Math.random();let ne=null,c=0;
+function alinanRisk(){for(const ad in S.alinan||{}){const P=S.alinanKadro?.[ad]||rakipProfil(ad);if(!P)continue;const g=alinanGelir(ad),r=Math.random()/(S.crew?.ik?.5:1);let ne=null,c=0;
  if(r<P.dava/1000){ne="Dava";c=Math.round(g*12)}else if(r<(P.dava+P.grev)/1000){ne="Grev";c=Math.round(g*3)}
  if(ne){S.money-=c;defterYaz(`${ne}: ${ad}`,-c);S.news=`${ad}: ${ne.toLowerCase()}, ${tl(c)} gitti`}}}
 const rakipGeliri=()=>Object.keys(S.alinan||{}).reduce((t,a)=>t+alinanGelir(a),0);
@@ -187,7 +187,7 @@ function rakipKart(ad){const d=DEGER[ad],red=S.ret[ad]===S.day;
  const PR=rakipProfil(ad);card={t:ad,lines:["Rakibine satın alma teklifi yap.",`Alırsan haftalık ${tl(d*.02)} kazanç.`,...(PR?[...profilSatir(PR),`Maaş çıkınca net ${tl(d*.02-PR.maas)} haftalık`]:[]),`Mahallenin payı şu an sende %${share()}.`],btns:[teklif("Düşük teklif",d*.7,.08),teklif("Değerinde teklif",d,.4),teklif("Yüksek teklif",d*1.5,.9),close]}}
 /* bir işletmenin ortalama haftalık kârı: satış - mal - kira - yetkili maaşı */
 const tahminKar=p=>{const g=TIP[p.t].g;if(!g)return Math.round((TIP[p.t].gelir||0)*p.lv*grupCarpani(p))-kiraOf(p)-(p.eleman?KADRO.tezgahtar.maas:0);
- const satis=turizmCarpan(p)*KAT*(g[0]+g[1])/2*p.lv*(1+.1*(p.lv-1))*clamp(share()/50,.6,1.4)*(S.crew?.mudur?1.15:1)*(p.eleman?1.25:1)*(S.crew?.genel?1.1:1);
+ const satis=turizmCarpan(p)*KAT*(g[0]+g[1])/2*p.lv*(1+.1*(p.lv-1))*clamp(share()/50,.6,1.4)*(S.crew?.mudur?1.15:1)*(p.eleman?1.25:1)*(S.crew?.genel?1.1:1)*(S.crew?.ceo?1.05:1)*prestijCarpan();
  return Math.round(satis*grupCarpani(p)-gunMal(p)-kiraOf(p)-(p.eleman?KADRO.tezgahtar.maas:0))};
 function karBolumu(){const sat=(a,v)=>`<div class="sat ${v<0?"eksi":""}"><span>${a}</span><b>${para(Math.round(v))}</b></div>`;
  const L=Object.values(S.plots).map(p=>[`${TIP[p.t].ad}${p.lv>1?(p.t==="ev"?` (${p.lv} kat)`:` ${p.lv}`):""}${malli(p)&&!stokGun(p)&&!p.eleman?" · mal yok!":""}`,tahminKar(p)]);
@@ -198,7 +198,7 @@ function karBolumu(){const sat=(a,v)=>`<div class="sat ${v<0?"eksi":""}"><span>$
  if(avmGeliri())L.push([`AVM × ${Object.keys(S.avm).length}`,avmGeliri()]);
  const top=L.reduce((t,q)=>t+q[1],0);
  return `<h3>Diğer işlerin haftalık kârı (tahmini)</h3>`+(L.length?L.map(q=>sat(q[0],q[1])).join("")+sat("<b>Toplam</b>",top)+(S.last?sat("Son hafta gerçekleşen",S.last.biz):""):`<p>Henüz başka işin yok.</p>`)}
-const bizNet=()=>Object.values(S.plots||{}).reduce((t,p)=>{const g=TIP[p.t].g;let c=0;if(g&&stokGun(p)>0){p.stok=stokGun(p)-1;c=Math.round(KAT*(g[0]+Math.random()*(g[1]-g[0]))*p.lv*(1+.1*(p.lv-1))*clamp(share()/50,.6,1.4)*(S.crew?.mudur?1.15:1)*(p.eleman?1.25:1)*(S.crew?.genel?1.1:1))}return t+Math.round((c*gunCarpani()+(TIP[p.t].gelir||0)*p.lv)*grupCarpani(p)*krizCarpani())-kiraOf(p)},0)+Math.round((evGeliri()+rakipGeliri()+avmGeliri()+yapiGeliri())*krizCarpani());
+const bizNet=()=>Object.values(S.plots||{}).reduce((t,p)=>{const g=TIP[p.t].g;let c=0;if(g&&stokGun(p)>0){p.stok=stokGun(p)-1;c=Math.round(KAT*(g[0]+Math.random()*(g[1]-g[0]))*p.lv*(1+.1*(p.lv-1))*clamp(share()/50,.6,1.4)*(S.crew?.mudur?1.15:1)*(p.eleman?1.25:1)*(S.crew?.genel?1.1:1)*(S.crew?.ceo?1.05:1)*prestijCarpan())}return t+Math.round((c*gunCarpani()+(TIP[p.t].gelir||0)*p.lv)*grupCarpani(p)*krizCarpani())-kiraOf(p)},0)+Math.round((evGeliri()+rakipGeliri()+avmGeliri()+yapiGeliri())*krizCarpani());
 /* liman: gemiler yurt dışından mal getirir, toptan satılır */
 const LIMAN_BEDEL=2500000,GEMI_EN=5,LG=[8,6];
 const PLX=[{sv:8,f:4000000,ek:"8 gemi rıhtımı"},{sv:14,f:10000000,ek:"12 gemi, Almanya otomotiv seferleri"},{sv:20,f:25000000,ek:"16 gemi, Mega konteyner, Rotterdam Limanı bölgesi açılır"},{sv:28,f:60000000,ek:"20 gemi, Norveç enerji seferleri"}];
@@ -289,7 +289,7 @@ function olayAc(){const keys=Object.keys(S.plots),mallar=isletme().filter(malli)
  if(S.money>20000)L.push(()=>{const f=Math.max(5000,Math.round(Math.min(S.money*.05,200000)/1000)*1000);
    olayKart("Zabıta denetimi",["Eksik evrak bulundu."],[{t:`İtiraz et · yarı yarıya`,sub:`Kaybedersen ${tl(f*2)} ceza`,c:"#8a6427",yap:()=>{if(Math.random()<.5)sonuc("İtiraz kabul!","Ceza iptal edildi.");else{S.money-=f*2;sonuc("İtiraz reddedildi",`${tl(f*2)} ceza ödedin.`)}}},
      {t:`Cezayı öde · ${tl(f)}`,sub:"Konu kapanır",yap:()=>{S.money-=f}}])});
- if(mallar.length&&maaslar()>0)L.push(()=>{const f=Math.max(5000,maaslar()*3);
+ if(mallar.length&&maaslar()>0&&!(S.crew?.ik&&Math.random()<.5))L.push(()=>{const f=Math.max(5000,maaslar()*3);
    olayKart("Personel zam istiyor",["Vermezsen bu hafta iş bırakacaklar."],[{t:`Ek ödeme yap · ${tl(f)}`,sub:need(f)||"İşler aksamaz",ok:S.money>=f,yap:()=>{S.money-=f}},
      {c:"#a23b32",t:"Reddet",sub:"Bu hafta işletmeler kazanmaz",yap:()=>{S.grev=S.day;S.news="Grev var: işletmeler bugün duruyor."}}])});
  if(mallar.length)L.push(()=>{const f=Math.round(mallar.reduce((t,p)=>t+gunMal(p),0)*.6/1000)*1000+2000;
@@ -305,7 +305,7 @@ function heyecanTick(d){if(C.phase!=="city"||PNL||!d||S.bankrupt)return;
  if(S.rapor){raporKart();return}
  if(MCbek&&!MC){MC=mcBaslat(MCbek);MCbek=null;beep(520,.2);return}if(MC)return;
  if(S.macRapor){const q=S.macRapor;S.macRapor=null;card={t:q.t,lines:q.lines,btns:[{t:"Tamam",fn:()=>{}}]};beep(660,.4);return}
- if(yarisKontrol()||sehirKontrol()||yapiKontrol())return;
+ if(yarisKontrol()||sehirKontrol()||yapiKontrol()||imparatorKontrol())return;
  const H=(S.h??={boss:150,ihale:120,olay:75});
  /* holding ancak sen büyüyünce sahneye çıkar */
  if(!S.bossAktif){if(benimSayi()>=BOSS_ESIK){S.bossAktif=true;H.boss=90;H.ihale=60;gazeteGoster(`${BOSS} şehre geldi: büyük yatırım sinyali`,"Sektörün devi şehirde arsa topluyor. Esnaf endişeli.",null,BOSS);beep(150,.5);save();
@@ -403,7 +403,7 @@ function risk(){let puan=0;const neden=[],z=Math.max(1,gunlukZorunlu()),ek=(n,m)
  const se=Math.max(1,sermaye()),yd=yatirimDeger();if(yd>se*.6)ek(3,"Paranın çoğu riskli yatırımda.");else if(yd>se*.35)ek(2,"Riskli yatırımın payı yüksek.");
  if((S.kredi||[]).some(k=>k.kacan))ek(3,"Ödenmemiş taksit var.");
  return{neden,d:puan>=4?2:puan>=2?1:0}}
-const faizOran=v=>VADE[v]*(risk().d===2?1.5:1);
+const faizOran=v=>VADE[v]*(risk().d===2?1.5:1)*(S.crew?.cfo?.75:1);
 const RBTN={a:8,b:128,w:96,h:30};
 function riskKart(){const q=risk();card={t:q.d===2?"Risk: YÜKSEK":"Risk: ORTA",lines:[...q.neden,q.d===2?"Banka faizi %50 daha pahalı.":"Dikkat etmezsen yükselir.","Nakit tut, borcu kapat ya da mal sat."],btns:[close]}}
 /* merkez haritanın büyük yapıları: ilerledikçe sırayla açılır, her biri bir kez kurulur */
@@ -448,7 +448,7 @@ const biletFiyat=()=>120+takim().guc*3;
 /* sponsorluk: forma ve stadyum adı, 30 haftalık sözleşme */
 const SPON_FIRMA=["Anadolu Marketler","Ege Toptancılık","Mavi Koy Turizm","Marina Holding","Karadeniz Gıda","Trakya Zinciri","Sanayi Gross"];
 const SPON_TUR={forma:{ad:"Forma sponsoru",taban:25000},stad:{ad:"Stadyum adı sponsoru",taban:50000}};
-const sponGelir=(tur,firma)=>Math.round(SPON_TUR[tur].taban*(1+takim().guc/50)*(tur==="stad"?stadLv():1)*(firma===BOSS?1.3:1)*ligCarpan()/1000)*1000;
+const sponGelir=(tur,firma)=>Math.round(SPON_TUR[tur].taban*(1+takim().guc/50)*(tur==="stad"?stadLv():1)*(firma===BOSS?1.3:1)*ligCarpan()*(S.crew?.pr?1.2:1)/1000)*1000;
 const sponsorGunluk=()=>Object.values(S.sponsor||{}).reduce((t,c)=>t+c.gelir,0);
 function sponsorGun(){const sp=S.sponsor??={};const g=sponsorGunluk();if(g){S.money+=g;defterYaz("Sponsor geliri",g)}
  for(const k of["forma","stad"]){const c=sp[k];if(!c)continue;
@@ -472,7 +472,7 @@ function ligIsle(opp,son,a,b){const L=ligAl();ligYaz(L.t[0],opp,a,b);
 function ligSezonBitir(){const L=ligAl(),pos=ligSira(),pr=[25e6,12e6,6e6,2e6,2e6][pos-1]||0,T=takim(),pu=L.t[0].p;
  if(pr){S.money+=pr;defterYaz("Lig ödülü",pr)}L.son={sezon:L.sezon,pos,pu};
  gazeteGoster(pos===1?`${T.ad} ŞAMPİYON!`:`${T.ad} sezonu ${pos}. sırada bitirdi`,`${L.sezon}. sezon bitti: ${pu} puan.${pr?` Lig ödülü ${tl(pr)} kasana girdi.`:" Ödül yok, ilk 5'e girmek lazım."} Yeni sezon başlıyor.`,null,"Lig");
- L.sezon++;L.hafta=0;L.t.forEach((q,i)=>{q.o=q.g=q.b=q.m=q.p=q.av=0;if(i)q.guc=clamp(q.guc+rnd(7)-3+(i===1&&S.bossAktif?2:0),20,85)})}
+ L.sezon++;L.hafta=0;if(pos===1)S.sampiyon=(S.sampiyon||0)+1;L.t.forEach((q,i)=>{q.o=q.g=q.b=q.m=q.p=q.av=0;if(i)q.guc=clamp(q.guc+rnd(7)-3+(i===1&&S.bossAktif?2:0),20,85)})}
 function ligKart(){const L=ligAl(),R=ligSirali(),nx=ligRakip();card={t:`Lig · ${L.sezon}. sezon · hafta ${L.hafta}/${LIG_HAFTA}`,lines:[...R.map((q,k)=>`${q.i===0?"▶ ":""}${k+1}. ${q.ad}   O${q.o} G${q.g} B${q.b} M${q.m}  Av${q.av>0?"+":""}${q.av}  ${q.p}P`),`Sıradaki maç: ${nx.ad} (güç ${nx.guc})`],btns:[{t:"Stadyum",fn:()=>{stadKart();return"yeni-kart"}},close]}}
 function macOyna(gun){if(!yapiVar(STADM))return;const T=takim(),opp=ligRakip(),p=clamp(.42+(T.guc-opp.guc)/120,.08,.85),r=Math.random(),son=r<p?"G":r<p+.22?"B":"M";
  const a=son==="G"?1+Math.floor(Math.random()*3)+(Math.random()<.2?1:0):son==="B"?Math.floor(Math.random()*3):Math.floor(Math.random()*2),b=son==="G"?Math.floor(Math.random()*a):son==="B"?a:a+1+Math.floor(Math.random()*2);
@@ -578,6 +578,13 @@ function siparisAc(){morning();sadeceSiparis=true}
 /* bakkal bonus oyunu: tezgâhta elle çalışınca imparatorluk prim öder; erken oyunda rakip fiyat savaşı */
 const primTutar=sure=>Math.round(Math.min(5e6,Math.max(0,gunlukKazanc())*.05*clamp((sure??VARDIYA)/VARDIYA,0,1))/10)*10;
 function tezgahPrimi(sure){const b=primTutar(sure);if(b>0){S.money+=b;defterYaz("Tezgâh primi (bakkalda çalıştın)",b);S.news=`Tezgâh primi +${tl(b)}: patron bakkalda çalıştı`}return b}
+/* büyük hedef: Ticaret İmparatoru; bitirince prestij kazanılır, yeni oyunda bonus verir */
+const prestij=()=>{try{return +localStorage.getItem("tezgah-prestij")||0}catch{return 0}},prestijCarpan=()=>1+.05*prestij();
+const IMP_HEDEF=[{ad:"Sermaye 2 milyar TL",v:()=>sermaye(),h:2e9,f:n=>tl(n)},{ad:"40 işletme",v:()=>benimSayi(),h:40,f:n=>n},{ad:"Holding Merkezi 3. seviye",v:()=>S.yapi?.merkez?(S.merkezLv||1):0,h:3,f:n=>n},
+ {ad:"Stadyum 5. seviye",v:()=>yapiVar(STADM)?stadLv():0,h:5,f:n=>n},{ad:"2 lig şampiyonluğu",v:()=>S.sampiyon||0,h:2,f:n=>n},{ad:"Yönetim kadrosu (CEO, CFO, İK, PR)",v:()=>["ceo","cfo","ik","pr"].filter(r=>S.crew?.[r]).length,h:4,f:n=>n}];
+function hedefBolumu(sat){return `<h3>Büyük hedef: Ticaret İmparatoru${prestij()?` · prestij ${prestij()}`:""}</h3>`+IMP_HEDEF.map(q=>{const ok=q.v()>=q.h;return sat(q.ad,ok?"✓ tamam":`${q.f(Math.round(Math.min(q.v(),q.h)))} / ${q.f(q.h)}`,ok?"arti":"")}).join("")+(S.imparator?sat("Ticaret İmparatoru","unvanı aldın","arti"):"")}
+function imparatorKontrol(){if(S.imparator||card||S._hk===S.day)return false;S._hk=S.day;if(!IMP_HEDEF.every(q=>q.v()>=q.h))return false;S.imparator=true;try{localStorage.setItem("tezgah-prestij",String(prestij()+1))}catch{}
+ gazeteGoster(`${S.name||"Patron"} TİCARET İMPARATORU oldu!`,`${S.sehirAd||"Şehir"} artık senin. Prestij puanı kazandın: yeni oyunlarda +%5 kazanç ve başlangıç parası.`,[{c:"#8a6427",t:"Oyuna devam et",fn:()=>{}},{c:"#2b6f9c",t:"Yeni oyun (bunu sakla)",sub:slotBos()?"Prestij bonusuyla baştan başla":"Önce bir kayıt yuvası boşalt",ok:!!slotBos(),fn:()=>{save();localStorage.setItem(SLOT(slotBos()),JSON.stringify(S));sifirla();return"yeni"}}],"Ticaret İmparatoru");return true}
 function erkenSavas(){if(S.day<2||S.day>16||S.fiyatSavasi>=S.day||Math.random()>.35)return;const r=activeRivals();if(!r.length)return;const ad=r[rnd(r.length)].ad,c=Math.max(500,Math.round(S.money*.08/100)*100);S.fiyatSavasi=S.day+2;
  gazeteGoster(`${ad} fiyatları kırdı: kuyruk onlarda`,"Mahallede indirim savaşı başladı. İki hafta cirona %25 düşecek. Karşı kampanya yaparsan müşteriyi geri alırsın.",[{c:"#8a6427",t:`Karşı kampanya · ${tl(c)}`,sub:need(c)||"Savaş biter, itibarın artar",ok:S.money>=c,fn:()=>{S.money-=c;S.fiyatSavasi=0;S.rep=Math.min(100,(S.rep||0)+3);S.news=`${ad}'a karşı kampanya tuttu!`;beep(880,.2)}},{t:"Bekle",fn:()=>{}}],ad)}
 function vardiyaEkle(satis,ek,mal,sure){if(S.staff&&sure>=VARDIYA/2)S.tec=(S.tec||0)+1;S.gun.sales+=satis;S.gun.extra+=ek;S.gun.mal+=mal;S.saat+=sure;S.jobs=isler();S.rented=false;const son=S.saat>=GUNSON?gunSonu():null;yetkiliAl();return son}

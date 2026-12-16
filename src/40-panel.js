@@ -7,7 +7,11 @@ const KADRO={tezgahtar:{ad:"Eleman (çırak)",ise:1000,maas:900,is:"Sürekli ça
  kasiyer:{ad:"Kasiyer",ise:500,maas:900,is:"Vardiya başı 12 müşteri fazla. Şube açtıkça sınır artar.",max:3},
  sofor:{ad:"Şoför",ise:400,maas:1200,is:"Aynı anda bir sefer daha. Garaj açtıkça sınır artar.",max:6},
  mudur:{ad:"İşletme müdürü",ise:3000,maas:1500,is:"Diğer işlerin cirosu %15 artar.",max:1},
- genel:{ad:"Genel müdür",ise:20000,maas:4000,is:"Tüm işlere bakar: dükkânın ve işletmelerin malını alır, ciro %10 artar.",max:1}};
+ genel:{ad:"Genel müdür",ise:20000,maas:4000,is:"Tüm işlere bakar: dükkânın ve işletmelerin malını alır, ciro %10 artar.",max:1},
+ ceo:{ad:"CEO",ise:5000000,maas:150000,is:"Tüm işlerin cirosu %5 artar. Holding Merkezi gerekir.",max:1,merkez:1},
+ cfo:{ad:"Mali işler direktörü (CFO)",ise:3000000,maas:80000,is:"Kredi faizi %25 düşer, kira ve bakım gideri %3 azalır. Holding Merkezi gerekir.",max:1,merkez:1},
+ ik:{ad:"İK direktörü",ise:2000000,maas:60000,is:"Grev ve dava riski yarıya iner, bina personeli maaşı %5 azalır. Holding Merkezi gerekir.",max:1,merkez:1},
+ pr:{ad:"Halkla ilişkiler (PR) direktörü",ise:2000000,maas:60000,is:"Sponsor gelirleri %20 artar. Holding Merkezi gerekir.",max:1,merkez:1}};
 const ARAC={araba:{ad:"Araba",al:30000,kira:1500,bakim:300,sinif:1,is:"Küçük dağıtım",c:"#3d6689"},
  kamyonet:{ad:"Kamyonet",al:80000,kira:3000,bakim:600,sinif:2,is:"Orta yük",c:"#4e6d57"},
  kamyon:{ad:"Kamyon",al:120000,kira:5000,bakim:1200,sinif:3,is:"Ağır yük, en çok para",c:"#c99a2e"}};
@@ -28,7 +32,7 @@ function calisanDetay(){const D=[],ekle=(ad,n)=>{if(n>0)D.push([ad,Math.round(n)
 const calisan=()=>calisanDetay().reduce((t,q)=>t+q[1],0);
 const kisiMaas=()=>Math.round(800*(1+(seviye()-1)*.02));
 const binaPersonel=()=>calisanDetay().reduce((t,q)=>t+(q[0]==="Ana dükkân ve ekip"||q[0]==="Satın alınan işletmeler"?0:q[1]),0);
-const binaMaas=()=>binaPersonel()*kisiMaas();
+const binaMaas=()=>Math.round(binaPersonel()*kisiMaas()*(S.crew?.ik?.95:1));
 const isElemanlari=()=>Object.values(S.plots||{}).filter(p=>p.eleman).length;
 const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0)+alinanMaas()+binaMaas();
 const seviyeTop=t=>isletme(t).reduce((n,p)=>n+p.lv,0);
@@ -36,7 +40,7 @@ const azami=r=>r==="kasiyer"?3+2*isletme("sube").length:r==="sofor"?6+2*seviyeTo
 /* genel müdür dükkânın rafını da her an takip eder */
 const bakim=()=>Object.keys(ARAC).reduce((t,a)=>t+(S.fleet?.[a]||0)*ARAC[a].bakim+(S.kiraGun?.[a]===S.day?0:(S.kiralik?.[a]||0)*ARAC[a].kira),0);
 const filo=a=>(S.fleet[a]||0)+(S.kiralik[a]||0);
-const gider=()=>rent()+maaslar()+bakim()+(S.sigorta?sigortaUcreti():0);
+const gider=()=>Math.round((rent()+bakim())*(S.crew?.cfo?.97:1))+maaslar()+(S.sigorta?sigortaUcreti():0);
 const aracSayisi=()=>Object.keys(ARAC).reduce((t,a)=>t+(S.fleet?.[a]||0)+(S.kiralik?.[a]||0),0);
 const park=()=>3+2*isletme("garaj").reduce((t,p)=>t+p.lv,0);
 const yoldaki=a=>S.trips.filter(q=>q.arac===a).length;
@@ -69,7 +73,7 @@ const sermaye=()=>S.money+stokDegeri()+plotStokDegeri()+aracDegeri()+binaDegeri(
 function openPanel(tab="finans"){sync();PNL=tab;document.getElementById("pn").style.display="flex";panelCiz()}
 function panelKapa(){PNL=null;document.getElementById("pn").style.display="none";save()}
 /* her şeyi silip baştan: isim kalır */
-function sifirla(){S={name:S.name,oynSn:S.oynSn,day:1,money:CAPITAL,debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
+function sifirla(){S={name:S.name,oynSn:S.oynSn,day:1,money:CAPITAL+25000*prestij(),debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
 /* oyun kayıtları: 3 yuva; yeni oyun açarken eskisini sakla, istediğinde geri dön */
 const SLOT=n=>"tezgah-slot-"+n,slotOku=n=>{try{const k=JSON.parse(localStorage.getItem(SLOT(n)));return k&&k.stock?k:null}catch{return null}},slotBos=()=>[1,2,3].find(n=>!slotOku(n));
 function slotBolumu(dug,onT,onC){let h=dug("yeni_sakla",0,slotBos()?"Yeni oyun başlat<br><small>şu anki oyunu saklar, sonra geri dönebilirsin</small>":"Kayıt yuvaları dolu (3), birini sil",!!slotBos(),"");
@@ -84,7 +88,7 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
  if(PNL==="finans"){const L=S.last;h+=`<div class="ana"><small>Sermayen</small><strong>${para(sermaye())}</strong></div>`+
    sat("Kasa",para(S.money),S.money<0?"eksi":"")+sat("Mal (tüm dükkânlar ve depo)",para(toplamStok()))+sat("Araçlar",para(aracDegeri()))+sat("Binalar ve arsalar",para(binaDegeri()))+sat("Veresiye alacağı",para(alacak()))+sat("Borç","-"+para(S.debt),S.debt?"eksi":"")+sat("Kredi borcu","-"+para(krediBorc()),krediBorc()?"eksi":"")+
    karBolumu()+`<h3>Her hafta sabit gider</h3>`+sat("Dükkân kirası ve fatura",para(rent()))+sat("Maaşlar",para(maaslar()))+sat("Araç bakımı ve kirası",para(bakim()))+sat("Diğer binaların kirası",para(Object.values(S.plots).reduce((t,p)=>t+kiraOf(p),0)))+
-   stokBolumu(sat)+calisanBolumu(sat)+defterBolumu(sat)+(L?`<h3>Son gün</h3>`+sat("Dükkân satışı",para(L.sales))+sat("Toptancıya ödenen","-"+para(L.mal))+sat("Diğer işler (kirası düşülmüş)",para(L.biz),L.biz<0?"eksi":"")+sat("Kasaya kalan",para(L.net),L.net<0?"eksi":"arti"):"")+
+   hedefBolumu(sat)+stokBolumu(sat)+calisanBolumu(sat)+defterBolumu(sat)+(L?`<h3>Son gün</h3>`+sat("Dükkân satışı",para(L.sales))+sat("Toptancıya ödenen","-"+para(L.mal))+sat("Diğer işler (kirası düşülmüş)",para(L.biz),L.biz<0?"eksi":"")+sat("Kasaya kalan",para(L.net),L.net<0?"eksi":"arti"):"")+
    `<h3>Arsa ve binaların</h3>`+sat(`${S.name} (${S.up.market?"market":"bakkal"})`,"kirada · "+para(rent()))+(Object.values(S.plots).map(p=>sat(`${TIP[p.t].ad} · ${p.t==="ev"?p.lv+" kat":"seviye "+p.lv}${p.eleman?" · yetkilisi var":""}${malli(p)?` · ${stokGun(p)} haftalık mal`:""}`,p.t==="ev"?"senin · gelir "+para(TIP.ev.gelir*p.lv):p.own?"tapulu":"kirada · "+para(kiraOf(p)))).join("")||`<p>Başka binan yok. Haritada boş arsaya dokun.</p>`)+(evGeliri()?sat(`Mahalle evi × ${Object.keys(S.evler).length}`,"senin · gelir "+para(evGeliri())):"")+Object.keys(S.alinan).map(a=>sat(a,"satın aldın · gelir "+para(DEGER[a]*.02))).join("")+Object.values(S.avm||{}).map(m=>sat(`AVM · ${m.lv} kat`,"senin · gelir "+para(AVM_GELIR*m.lv))).join("")+(S.port?sat(`Liman · ${S.port.gemi.length} gemi`,"depodaki mal "+para(depoDeger())):"")}
  else if(PNL==="fiyat"){h+=`<p>Satış fiyatını yaz. Alıştan uzaklaşıp pahalılaştıkça müşteri almaz; ucuzlatırsan payın artar. Peynir ve zeytin kilo fiyatıdır.</p><div class="bas"><span>Ürün</span><span>Alış</span><span>Satış</span></div>`;
    for(const k of[...PRODUCTS2,"peynir","zeytin"]){const al=DELI[k]?DELI[k].cost/2:koli(k)/KOLI,f=fiyat(k),m=f-al;
@@ -98,7 +102,7 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
    h+=sec.length?sec.map(n=>dug("kredi",n,`${para(n)} çek<br><small>haftalık taksit ${para(Math.ceil(n*(1+faizOran(KVADE))/KVADE))}</small>`,true,"tam")).join(""):`<p>Teminatın yetmiyor. Bina, araç al ya da işlerini büyüt.</p>`;
    if(S.kredi?.length)h+=`<h3>Açık kredilerin</h3>`+S.kredi.map((k,i)=>sat(`${para(k.ana)} · taksit ${para(k.taksit)}`,"kalan "+para(k.kalan))+dug("kapat_kredi",i,onT("kapat_kredi",i,`Erken kapat · ${para(kapama(k))}`),S.money>=kapama(k),onC("kapat_kredi",i,"tam"))).join("")}
  else if(PNL==="personel"){h+=sat("Toplam maaş, her hafta",para(maaslar()))+`<h3>Kaç kişi?</h3>`+[[1,"×1"],[5,"×5"],[10,"×10"],[20,"×20"],[50,"×50"],[100,"×100"],[0,"En çok"]].map(([q,t])=>dug("adet",q,t,true,ADET===q?"":"gri")).join(" ");
-   for(const r in KADRO){const K_=KADRO[r],n=adet(r),max=azami(r),kA=r==="tezgahtar"?1:Math.max(0,Math.min(ADET||1e9,max-n,Math.floor(S.money/K_.ise))),kC=r==="tezgahtar"?1:Math.max(0,Math.min(ADET||1e9,n)),sart=r==="mudur"&&isletme().length<2?"En az 2 işletme lazım":S.money<K_.ise?"Paran yetmiyor":"";
+   for(const r in KADRO){const K_=KADRO[r],n=adet(r),max=azami(r),kA=r==="tezgahtar"?1:Math.max(0,Math.min(ADET||1e9,max-n,Math.floor(S.money/K_.ise))),kC=r==="tezgahtar"?1:Math.max(0,Math.min(ADET||1e9,n)),sart=K_.merkez&&!S.yapi?.merkez?"Holding Merkezi lazım":r==="mudur"&&isletme().length<2?"En az 2 işletme lazım":S.money<K_.ise?"Paran yetmiyor":"";
     h+=`<div class="kart arac"><div><b>${K_.ad}</b> ${n?`<i>${n} kişi</i>`:""}<small>${K_.is}${r==="tezgahtar"&&n?`<br><b>${ogrenme()}</b>`:""}<br>İşe alma ${para(K_.ise)} · maaş ${para(K_.maas)}</small>${n<max&&sart?`<small class="eksi">${sart}</small>`:""}</div><div>${dug("al",r,`İşe al${kA>1?" ×"+kA:""}`,n<max&&!sart&&!(r==="tezgahtar"&&S.work&&!S.work.yari))}${dug("cikar",r,onT("cikar",r,`Çıkar${kC>1?" ×"+kC:""}`),n>0,onC("cikar",r))}${r==="tezgahtar"?dug("yetki",0,S.yetki?"Yetkiyi al":"Yetki ver",!!(n&&tecrube()>=USTA)):""}</div></div>`}}
  else{h+=sat("Park yeri",`${aracSayisi()} / ${park()}`)+`<h3>Kaç araç?</h3>`+[[1,"×1"],[5,"×5"],[10,"×10"],[50,"×50"],[100,"×100"],[0,"En çok"]].map(([q,t])=>dug("adet",q,t,true,ADET===q?"":"gri")).join(" ")+`<p>Her nakliye garajı seviyesi 2 park yeri açar. Aynı anda birden fazla sefer için şoför gerekir.</p>`;
    for(const a in ARAC){const A=ARAC[a],n=S.fleet[a]||0,sart=aracSayisi()>=park()?`Park yeri dolu (${park()}): garaj aç ya da bir aracı bırak`:S.money<A.kira?`Kiralamak için ${para(A.kira)} lazım, kasanda ${para(S.money)}`:S.money<A.al?"Satın almaya paran yetmiyor, kiralayabilirsin":"";
