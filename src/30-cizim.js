@@ -150,7 +150,7 @@ function drawThing(o){const{a,b}=iso(o.gx,o.gy);if(a<-120||a>480||b<-20||b>760)r
    for(let i=0;i<=6;i++){const k=i/6;for(const[p,q]of[[-34+34*k,17*k],[34*k,17-17*k]]){cizgi(p,q,p,q-6,"#cfc6b2",1.2)}}cizgi(-34,-4,0,13,"#cfc6b2",.8);cizgi(0,13,34,-4,"#cfc6b2",.8)}),a,b);
    if(o.id==="kilit"){diamond(a,b,68,34,"#14181ecc");rr(a-6,b-7,12,10,"#d6ab5c",2);x.strokeStyle="#d6ab5c";x.lineWidth=2;x.beginPath();x.arc(a,b-7,4,Math.PI,0);x.stroke()}
    else if(o.id==="tabela"){cizgi(a,b-2,a,b-24,"#3f352a",2);sign(`${o.sm.ad.toLocaleUpperCase("tr-TR")} · ${o.sm.kisa}`,a,b-30,"#8a6a2eee","#fff")}
-   else if(o.id!=="bos"){cizgi(a,b-2,a,b-20,"#3f352a",2);sign(ozelMi(o.k)?"SENİN ARSAN":"BOŞ",a,b-24,ozelMi(o.k)?"#1f5c48ee":"#1c242dee",ozelMi(o.k)?"#fff":"#e0bd75")}return}
+   else if(o.id!=="bos"){cizgi(a,b-2,a,b-13,"#3f352a",1.5);sign(ozelMi(o.k)?"SENİN ARSAN":"BOŞ",a,b-17,ozelMi(o.k)?"#1f5c48cc":"#1c242dcc",ozelMi(o.k)?"#fff":"#e0bd75",6.5)}return}
  bas(o.id==="avm"?avmBina(o):o.dev?devBina(o):bina(o),a,b);
  if(o.ad&&o.tab>0)tabelaCiz(o.adT||o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.tab);else if(o.ad)sign(o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.id==="mine"?"#8a6a2eee":o.me?"#1f5c48ee":"#6e3432ee")}
 const GO={a:118,b:580,w:124,h:52},JOB={a:8,b:580,w:104,h:52},HELP={a:248,b:580,w:104,h:52},PEN={a:292,b:12,w:58,h:26};

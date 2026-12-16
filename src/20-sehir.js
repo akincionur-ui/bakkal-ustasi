@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.30";
+const SURUM="5.31";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -130,7 +130,7 @@ function tabelaCiz(s,a,b,tab){const tm=performance.now()/1000,sz=[0,11,12,12,13,
   if(tab===6)for(let i=0;i<5;i++){const ph=tm*2+i*1.7,sx=a-w/2+(Math.sin(ph)*.5+.5)*w;x.save();x.globalAlpha=Math.max(0,Math.sin(ph*2));cizgi(sx-4,b-h/2-14,sx+4,b-h/2-14,"#fff",1);cizgi(sx,b-h/2-18,sx,b-h/2-10,"#fff",1);x.restore()}
   cizgi(a-w/2+10,b+h/2+4,a-w/2+10,b+h/2+22,"#9aa4ac",1.5);cizgi(a+w/2-10,b+h/2+4,a+w/2-10,b+h/2+22,"#9aa4ac",1.5)}}
 function neonSign(s,a,b){const c=["#ff3fa4","#3fe0ff","#7dff5a","#ffb02e"][s.length%4];x.font="bold 11px system-ui,sans-serif";const w=Math.min(126,x.measureText(s).width+20);x.save();x.shadowColor=c;x.shadowBlur=gece()>0?16:7;rr(a-w/2-1.5,b-11.5,w+3,23,c,11.5);x.restore();rr(a-w/2,b-10,w,20,"#10131a",10);fit(s,a,b,w-12,11,c)}
-function sign(s,a,b,c="#1c242dee",tc="#e9edf1"){x.font="bold 10px system-ui,sans-serif";const w=Math.min(118,x.measureText(s).width+14);rr(a-w/2,b-9,w,18,c,9);fit(s,a,b,w-10,10,tc)}
+function sign(s,a,b,c="#1c242dee",tc="#e9edf1",z=10){x.font=`bold ${z}px system-ui,sans-serif`;const w=Math.min(118,x.measureText(s).width+z*1.4),h=z*1.8;rr(a-w/2,b-h/2,w,h,c,h/2);fit(s,a,b,w-z,z,tc)}
 const TREE=(a,b)=>{el(a+3,b+3,9,4,"#0002");rr(a-1.5,b-8,3,11,"#6e5136",1);el(a,b-14,8,10,"#4e7d57");el(a-2,b-17,5,6,"#629469")};
 const her=(v,k)=>(v-k)%6===0,road=(gx,gy)=>her(gx,3)||her(gy,3),sea=(gx,gy)=>gx>=8||(gx===7&&gy<5);
 /* işletme geliri: kira sabit, ciro değişken; zarar da olur */

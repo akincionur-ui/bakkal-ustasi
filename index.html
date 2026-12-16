@@ -422,7 +422,7 @@ function loop_(now){if(last!=null&&!document.hidden&&C.phase!=="name"){const r_=
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.30";
+const SURUM="5.31";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -550,7 +550,7 @@ function tabelaCiz(s,a,b,tab){const tm=performance.now()/1000,sz=[0,11,12,12,13,
   if(tab===6)for(let i=0;i<5;i++){const ph=tm*2+i*1.7,sx=a-w/2+(Math.sin(ph)*.5+.5)*w;x.save();x.globalAlpha=Math.max(0,Math.sin(ph*2));cizgi(sx-4,b-h/2-14,sx+4,b-h/2-14,"#fff",1);cizgi(sx,b-h/2-18,sx,b-h/2-10,"#fff",1);x.restore()}
   cizgi(a-w/2+10,b+h/2+4,a-w/2+10,b+h/2+22,"#9aa4ac",1.5);cizgi(a+w/2-10,b+h/2+4,a+w/2-10,b+h/2+22,"#9aa4ac",1.5)}}
 function neonSign(s,a,b){const c=["#ff3fa4","#3fe0ff","#7dff5a","#ffb02e"][s.length%4];x.font="bold 11px system-ui,sans-serif";const w=Math.min(126,x.measureText(s).width+20);x.save();x.shadowColor=c;x.shadowBlur=gece()>0?16:7;rr(a-w/2-1.5,b-11.5,w+3,23,c,11.5);x.restore();rr(a-w/2,b-10,w,20,"#10131a",10);fit(s,a,b,w-12,11,c)}
-function sign(s,a,b,c="#1c242dee",tc="#e9edf1"){x.font="bold 10px system-ui,sans-serif";const w=Math.min(118,x.measureText(s).width+14);rr(a-w/2,b-9,w,18,c,9);fit(s,a,b,w-10,10,tc)}
+function sign(s,a,b,c="#1c242dee",tc="#e9edf1",z=10){x.font=`bold ${z}px system-ui,sans-serif`;const w=Math.min(118,x.measureText(s).width+z*1.4),h=z*1.8;rr(a-w/2,b-h/2,w,h,c,h/2);fit(s,a,b,w-z,z,tc)}
 const TREE=(a,b)=>{el(a+3,b+3,9,4,"#0002");rr(a-1.5,b-8,3,11,"#6e5136",1);el(a,b-14,8,10,"#4e7d57");el(a-2,b-17,5,6,"#629469")};
 const her=(v,k)=>(v-k)%6===0,road=(gx,gy)=>her(gx,3)||her(gy,3),sea=(gx,gy)=>gx>=8||(gx===7&&gy<5);
 /* işletme geliri: kira sabit, ciro değişken; zarar da olur */
@@ -1237,7 +1237,7 @@ function drawThing(o){const{a,b}=iso(o.gx,o.gy);if(a<-120||a>480||b<-20||b>760)r
    for(let i=0;i<=6;i++){const k=i/6;for(const[p,q]of[[-34+34*k,17*k],[34*k,17-17*k]]){cizgi(p,q,p,q-6,"#cfc6b2",1.2)}}cizgi(-34,-4,0,13,"#cfc6b2",.8);cizgi(0,13,34,-4,"#cfc6b2",.8)}),a,b);
    if(o.id==="kilit"){diamond(a,b,68,34,"#14181ecc");rr(a-6,b-7,12,10,"#d6ab5c",2);x.strokeStyle="#d6ab5c";x.lineWidth=2;x.beginPath();x.arc(a,b-7,4,Math.PI,0);x.stroke()}
    else if(o.id==="tabela"){cizgi(a,b-2,a,b-24,"#3f352a",2);sign(`${o.sm.ad.toLocaleUpperCase("tr-TR")} · ${o.sm.kisa}`,a,b-30,"#8a6a2eee","#fff")}
-   else if(o.id!=="bos"){cizgi(a,b-2,a,b-20,"#3f352a",2);sign(ozelMi(o.k)?"SENİN ARSAN":"BOŞ",a,b-24,ozelMi(o.k)?"#1f5c48ee":"#1c242dee",ozelMi(o.k)?"#fff":"#e0bd75")}return}
+   else if(o.id!=="bos"){cizgi(a,b-2,a,b-13,"#3f352a",1.5);sign(ozelMi(o.k)?"SENİN ARSAN":"BOŞ",a,b-17,ozelMi(o.k)?"#1f5c48cc":"#1c242dcc",ozelMi(o.k)?"#fff":"#e0bd75",6.5)}return}
  bas(o.id==="avm"?avmBina(o):o.dev?devBina(o):bina(o),a,b);
  if(o.ad&&o.tab>0)tabelaCiz(o.adT||o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.tab);else if(o.ad)sign(o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.id==="mine"?"#8a6a2eee":o.me?"#1f5c48ee":"#6e3432ee")}
 const GO={a:118,b:580,w:124,h:52},JOB={a:8,b:580,w:104,h:52},HELP={a:248,b:580,w:104,h:52},PEN={a:292,b:12,w:58,h:26};
