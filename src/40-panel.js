@@ -41,7 +41,7 @@ const azami=r=>r==="kasiyer"?3+2*isletme("sube").length:r==="sofor"?6+2*seviyeTo
 const bakim=()=>(1+Math.max(0,aracSayisi()-5)/30)*Object.keys(ARAC).reduce((t,a)=>t+(S.fleet?.[a]||0)*ARAC[a].bakim+(S.kiraGun?.[a]===S.day?0:(S.kiralik?.[a]||0)*ARAC[a].kira),0);
 const filo=a=>(S.fleet[a]||0)+(S.kiralik[a]||0);
 const gider=()=>Math.round((rent()+bakim())*(S.crew?.cfo?.97:1))+maaslar()+(S.sigorta?sigortaUcreti():0);
-const nakCarpan=()=>1/(1+Math.max(0,aracSayisi()-3)/6),nakKota=()=>6+4*isletme("garaj").reduce((t,q)=>t+q.lv,0),nakKal=()=>Math.max(0,nakKota()-(S.nakSay||0)),nakRisk=()=>Math.min(.35,Math.max(0,aracSayisi()-6)*.004);
+const nakCarpan=()=>1/(1+Math.max(0,aracSayisi()-8)/12),nakKota=()=>10+6*isletme("garaj").reduce((t,q)=>t+q.lv,0),nakKal=()=>Math.max(0,nakKota()-(S.nakSay||0)),nakRisk=()=>Math.min(.3,Math.max(0,aracSayisi()-10)*.003);
 const aracSayisi=()=>Object.keys(ARAC).reduce((t,a)=>t+(S.fleet?.[a]||0)+(S.kiralik?.[a]||0),0);
 const park=()=>3+2*isletme("garaj").reduce((t,p)=>t+p.lv,0);
 const yoldaki=a=>S.trips.filter(q=>q.arac===a).length;
@@ -60,7 +60,7 @@ function seferEngel(j){if(!aracSayisi())return"Araç al ya da kirala (Panel → 
  if(S.trips.length>(S.crew.sofor||0))return"Boşta şoför yok (Panel → Personel)";
  return uygunArac(j.sinif)?"":`Boşta ${j.sinif===3?"kamyon":j.sinif===2?"kamyonet/kamyon":"araç"} yok`}
 function nakliyeKart(){const var_=aracSayisi();
- card={t:"Nakliye işleri",lines:[var_?`Araç ${var_}, seferde ${S.trips.length}, şoför ${S.crew.sofor||0}`:"Henüz aracın yok.",...(S.sevk?["Sevk sorumlusu işleri kendi yolluyor."]:[]),"Arızada ödemenin %35'i kalır.",`Bu hafta tam ücretli sefer hakkı: ${nakKal()}/${nakKota()}${nakKal()?"":" (doldu: kalan seferler %35 öder)"}`,...(aracSayisi()>3?[`Filo büyük: iş başına kazanç ×${nakCarpan().toFixed(2)}, risk +%${Math.round(nakRisk()*100)} (piyasa doyuyor).`]:[]),...[...S.trips].sort((a,b)=>a.left-b.left).slice(0,4).map(q=>`Yolda: ${q.ad} · ${Math.ceil(q.left)} sn sonra döner`)],btns:[
+ card={t:"Nakliye işleri",lines:[var_?`Araç ${var_}, seferde ${S.trips.length}, şoför ${S.crew.sofor||0}`:"Henüz aracın yok.",...(S.sevk?["Sevk sorumlusu işleri kendi yolluyor."]:[]),"Arızada ödemenin %35'i kalır.",`Bu hafta tam ücretli sefer hakkı: ${nakKal()}/${nakKota()}${nakKal()?"":" (doldu: kalan seferler %35 öder)"}`,...(aracSayisi()>8?[`Filo büyük: iş başına kazanç ×${nakCarpan().toFixed(2)}, risk +%${Math.round(nakRisk()*100)} (piyasa doyuyor).`]:[]),...[...S.trips].sort((a,b)=>a.left-b.left).slice(0,4).map(q=>`Yolda: ${q.ad} · ${Math.ceil(q.left)} sn sonra döner`)],btns:[
   ...(S.jobs||[]).map((j,i)=>{const e=seferEngel(j);return{t:`${j.ad} · ${tl(Math.round(j.pay*nakCarpan()*(nakKal()>0?1:.35)/10)*10)}`,sub:e||`${["","Araba","Kamyonet","Kamyon"][j.sinif]} · ${j.sure} sn · risk %${Math.round(Math.min(.6,j.risk+nakRisk())*100)}`,ok:!e,fn:()=>{seferYolla(j,i);return"nakliye"}}}),close],id:"nakliye"}}
 /* panel */
 let PNL=null;
