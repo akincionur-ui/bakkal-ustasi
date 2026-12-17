@@ -161,7 +161,9 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  const mover=[];bossGun(BS.t0==null?0:Math.min(.1,now-BS.t0));BS.t0=now;mover.push({s:dz(BS.gx,BS.gy)+.35,d:()=>bossCiz(now)});
  for(let i=0;i<3;i++){const k=(now*.06+i/3)%1,gx=-3+k*11,p=iso(gx,3+(i%2?.18:-.18));mover.push({s:dz(gx,3),d:()=>truck(p.a,p.b,.5,["#7d8a94","#3d6689","#4e6d57"][i])})}
  /* seferdeki kamyonların: yolda ve kalan süresiyle */
- (S.trips||[]).forEach((q,i)=>{const k=1-q.left/q.sure,gy=3+Math.sin(k*Math.PI)*5*(i%2?1:-.7),gx=3+(i%2?.15:-.15),p=iso(gx,gy);mover.push({s:dz(gx,gy)+.2,d:()=>{truck(p.a,p.b,q.arac==="araba"?.6:q.arac==="kamyon"?1:.8,ARAC[q.arac]?.c||"#d9a12b");rr(p.a-19,p.b-32,38,13,"#1c242dee",6);tx(`${Math.ceil(q.left)} sn`,p.a,p.b-25,9,"#e0bd75")}})});
+ {const TR=S.trips||[],nT=TR.length,GOR=nT<=6?TR:Array.from({length:6},(_,j)=>TR[Math.floor(j*nT/6)]);
+ if(nT>3){const p0=iso(3.2,2.6);mover.push({s:999,d:()=>{rr(p0.a-34,p0.b-44,68,15,"#1c242dee",7);tx(`${nT} sefer yolda`,p0.a,p0.b-36,9,"#e0bd75")}})}
+ GOR.forEach((q,i)=>{const k=1-q.left/q.sure,gy=3+Math.sin(k*Math.PI)*5*(i%2?1:-.7),gx=3+(i%2?.15:-.15),p=iso(gx,gy);mover.push({s:dz(gx,gy)+.2,d:()=>{truck(p.a,p.b,q.arac==="araba"?.6:q.arac==="kamyon"?1:.8,ARAC[q.arac]?.c||"#d9a12b");if(nT<=3){rr(p.a-19,p.b-32,38,13,"#1c242dee",6);tx(`${Math.ceil(q.left)} sn`,p.a,p.b-25,9,"#e0bd75")}}})})}
  for(let i=0;i<8;i++){const k=(now*.05+i/8)%1,me=i<Math.round(sh*.08),tg=me||!activeRivals().length?[2,2]:activeRivals()[i%activeRivals().length].g,sx=(i*5)%7,gx=sx+(tg[0]-sx)*k,gy=3+(tg[1]-3)*Math.max(0,k*3-2)*.7,p=iso(gx,gy);
   mover.push({s:dz(gx,gy)+.3,d:()=>{el(p.a,p.b+1,4,2,"#0003");rr(p.a-3,p.b-9,6,10,me?"#9c4239":"#34537a",2);el(p.a,p.b-12,3,3,"#b98a68")}})}
  for(const q of gemiler()){const p=iso(q.gx,q.gy);mover.push({s:dz(q.gx,q.gy),d:()=>{gemiCiz(p.a,p.b,q.g.tip);if(q.g.yol){rr(p.a-20,p.b-52,40,13,"#1c242dee",6);tx(`${Math.ceil(q.g.yol.left)} sn`,p.a,p.b-45,9,"#e0bd75")}}})}
