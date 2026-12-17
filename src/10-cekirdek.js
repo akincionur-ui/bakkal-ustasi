@@ -328,7 +328,10 @@ function durCiz(){if(durdu){x.fillStyle="#0b0f15d9";x.fillRect(0,0,360,640);tx("
 const XPYENI=[0,0,60,200,450,800,1250,1750,2100,2500,3300,4300,5500,7000,8300,9700];
 const XPGEREK=l=>S.rk2&&XPYENI[l]!=null?XPYENI[l]:Math.round(60*Math.pow(l-1,1.9));
 const xpPuan=()=>{const P=Object.values(S.plots||{});return (S.rehber||0)*70+Math.min(benimSayi(),60)*30+((S.day||1)-1)*25+Math.floor(120*Math.log10(1+Math.max(0,S.money||0)/10000))+P.reduce((t,p)=>t+p.lv*12+(p.tab||0)*15,0)+calisan()*8+Object.keys(S.yapi||{}).length*150+(S.port?(S.port.lv||1)*250:0)+(S.yapi?.merkez?(S.merkezLv||1)*300:0)+Object.values(S.sehir||{}).reduce((t,o)=>t+Object.keys(o).length*100,0)+Object.keys(S.alinan||{}).length*100+Object.keys(S.avm||{}).length*200+(S.kazandi?300:0)};
-const hamSev=()=>{const p=xpPuan();let l=1;while(p>=XPGEREK(l+1))l++;return l};
+/* yeni oyunda her seviye ayrıca en az bu kadar dakika oyun ister: parayla bir anda zıplanmaz */
+const SVDK=[0,0,2,5,11,20,30,42,58,75,95,120,150,180,220,260];
+const svDk=l=>SVDK[l]??260+(l-15)*45,dkKalan=l=>S.rk2?Math.max(0,svDk(l)-(S.lvSn||0)/60):0;
+const hamSev=()=>{const p=xpPuan();let l=1;while(p>=XPGEREK(l+1)&&!dkKalan(l+1))l++;return l};
 const seviye=()=>Math.max(hamSev(),S.lvl||1);
 const RKAD=["Akın Ticaret","Boran Grup","Yıldız Market","Güneş Zinciri","Atlas Perakende","Marmara Holding","Ege Dağıtım","Kuzey Gıda","Doruk AŞ","Mavi Ticaret"];
 function yeniRakip(l){const b=bosArsa();if(b.length<3)return;S.rk??=[];const ad=RKAD.find(a=>!S.rk.includes(a));if(!ad)return;S.rk.push(ad);const n=Math.min(7,2+Math.floor(l/2)),k0=b[rnd(b.length)],yak=b.slice().sort((p,q)=>Math.abs(ARSALAR[p][0]-ARSALAR[k0][0])+Math.abs(ARSALAR[p][1]-ARSALAR[k0][1])-Math.abs(ARSALAR[q][0]-ARSALAR[k0][0])-Math.abs(ARSALAR[q][1]-ARSALAR[k0][1])).slice(0,n);for(const k of yak)S.taken[k]=ad;S.yeniR={ad,n:yak.length,k:k0}}
@@ -353,14 +356,14 @@ function fxTick(d){
  if(C.phase!=="city"||!S.name||S.bankrupt)return;
  const l=seviye();
  if(S.lvl==null||S.lvlV!==3){S.lvlV=3;S.lvl=hamSev();return}
- else if(l>S.lvl){const yeni=acilanlar(S.lvl,l),odul=10000*l;S.lvl=l;if(l%2===0&&!S.rk2)yeniRakip(l);S.money+=odul;fxBaslat({blok:true,ust:"SEVİYE ATLADIN",baslik:`SEVİYE ${l}`,alt:SEVADI[Math.min(SEVADI.length-1,l-1)].toUpperCase(),alt2:`+${tl(odul)} ödül · ${benimSayi()} işletme`,yeni});fanfar();save()}
+ else if(l>S.lvl){const yeni=acilanlar(S.lvl,l),odul=(S.rk2?2000:10000)*l;S.lvl=l;if(l%2===0&&!S.rk2)yeniRakip(l);S.money+=odul;fxBaslat({blok:true,ust:"SEVİYE ATLADIN",baslik:`SEVİYE ${l}`,alt:SEVADI[Math.min(SEVADI.length-1,l-1)].toUpperCase(),alt2:`+${tl(odul)} ödül · ${benimSayi()} işletme`,yeni});fanfar();save()}
  if(S.yeniR&&!fx&&!card&&!PNL){const y=S.yeniR;S.yeniR=null;card={t:"Yeni rakip",lines:[`${y.ad} piyasaya girdi.`,`${y.n} arsayı birden aldı.`,"Şehir büyüdükçe rekabet de büyüyor."],btns:[{t:"Göster",fn:()=>{bolgeGit(ARSALAR[y.k])}},{t:"Tamam",fn:()=>{}}]};beep(300,.3)}
  if(gunG==null||S.day<gunG){gunG=S.day;return}
  if(S.day>gunG&&!card&&!PNL){gunG=S.day;if(fx?.blok)return;const h=Math.floor((S.day-1)/4);
   if(S.day>1&&(S.day-1)%4===0)fxBaslat({blok:true,ust:"AY TAMAM",baslik:`${h}. AY`,alt:`${S.day-1} hafta ayakta kaldın`,alt2:`${benimSayi()} işletme · Sv ${l}`});
   else fxBaslat({ust:"YENİ HAFTA",baslik:`HAFTA ${S.day}`,alt:`${S.day-1} haftadır ayaktasın`})}}
 function fxCiz(){if(rotT>0){x.fillStyle=`rgba(10,14,20,${Math.sin(rotT/.34*Math.PI)*.85})`;x.fillRect(0,0,360,640)}if(!fx)return;const k=fx.t,son=Math.max(0,Math.min(1,(fx.dur-k)/.5)),a=Math.min(1,k/.25)*son,L=fx.blok;
- x.fillStyle=`rgba(8,12,20,${(L?.75:.4)*a})`;x.fillRect(0,L?0:150,360,L?640:200);
+ x.fillStyle=`rgba(8,12,20,${L?son:.4*a})`;/* seviye patlamasında harita tamamen gizlenir */x.fillRect(0,L?0:150,360,L?640:200);
  if(L){x.save();x.translate(180,250);x.rotate(k*.4);for(let i=0;i<12;i++){x.fillStyle=`rgba(224,189,117,${.13*a})`;x.beginPath();x.moveTo(0,0);x.arc(0,0,420,i*Math.PI/6,i*Math.PI/6+.2);x.closePath();x.fill()}x.restore()}
  const sc=k<.35?.3+k/.35*.95:k<.5?1.25-(k-.35)/.15*.25:1;
  x.save();x.globalCompositeOperation="lighter";for(const q of fx.s){x.globalAlpha=Math.min(1,q.o*1.5)*son;if(q.halka!=null){x.strokeStyle=q.c;x.lineWidth=4;x.beginPath();x.arc(q.a,q.b,q.halka,0,7);x.stroke()}else{x.strokeStyle=q.c;x.lineWidth=3;x.beginPath();x.moveTo(q.a,q.b);x.lineTo(q.a-q.vx*.05,q.b-q.vy*.05);x.stroke()}}x.restore();
@@ -371,7 +374,7 @@ function fxCiz(){if(rotT>0){x.fillStyle=`rgba(10,14,20,${Math.sin(rotT/.34*Math.
 
 let last,hataN=0;window.__hata=[];function loop(now){if(now-(loop.t||0)<(S&&S.fps===60?12:S&&S.fps===30?29:(now-sonDok>45000?80:45))){requestAnimationFrame(loop);return}loop.t=now;try{loop_(now);hataN=Math.max(0,hataN-.02)}catch(e){window.__hata.push(String(e&&e.stack||e).slice(0,300));if(window.__hata.length>5)window.__hata.shift();if(++hataN>3){card=null;fx=null;rotT=0;drag=null;hataN=0}try{x.save();x.fillStyle="rgba(120,0,0,.85)";x.fillRect(0,600,360,40);x.fillStyle="#fff";x.font="9px sans-serif";x.textAlign="left";const m=String(window.__hata.slice(-1)[0]).split("\n");x.fillText("HATA: "+m[0].slice(0,70),4,613);x.fillText((m[1]||"").trim().slice(0,70),4,626);x.restore()}catch(_){}}requestAnimationFrame(loop)}
 let OYS=0,OYK=0,MC=null,MCbek=null;const sureYaz=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
-function loop_(now){if(last!=null&&!document.hidden&&C.phase!=="name"){const r_=Math.min(1,(now-last)/1000);S.oynSn=(S.oynSn||0)+r_;OYS+=r_;if(Math.floor(OYS/3600)>OYK){OYK++;S.news=`${OYK} saattir oynuyorsun, bir mola ver!`;beep(520,.3)}}const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=now;t+=d;msgT-=d;workTick(d);if(MC)mcGuncelle(d);C.in+=C.angry?(C.phase=="bye"&&msgT<1.2?-d*3:0):d*2;if(!["night","stock","order","city","name","truck"].includes(C.phase)){const was=timeLeft;timeLeft-=d;if(was>0&&timeLeft<=0){say("Kapanış vakti, son müşteri!");beep(400,.3)}}
+function loop_(now){if(last!=null&&!document.hidden&&C.phase!=="name"){const r_=Math.min(1,(now-last)/1000);S.oynSn=(S.oynSn||0)+r_;if(!durdu)S.lvSn=(S.lvSn||0)+r_;OYS+=r_;if(Math.floor(OYS/3600)>OYK){OYK++;S.news=`${OYK} saattir oynuyorsun, bir mola ver!`;beep(520,.3)}}const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=now;t+=d;msgT-=d;workTick(d);if(MC)mcGuncelle(d);C.in+=C.angry?(C.phase=="bye"&&msgT<1.2?-d*3:0):d*2;if(!["night","stock","order","city","name","truck"].includes(C.phase)){const was=timeLeft;timeLeft-=d;if(was>0&&timeLeft<=0){say("Kapanış vakti, son müşteri!");beep(400,.3)}}
  if(!["bye","night","stock","order","city","name","truck"].includes(C.phase))C.mood=Math.max(5,C.mood-d*(C.rush?4:served?1:.4));
  if(pour&&C.phase=="cheese")C.weighed=Math.min(900,C.weighed+d*170);
  // çırak okutulan ürünü hemen ve kırmadan poşete dizer
