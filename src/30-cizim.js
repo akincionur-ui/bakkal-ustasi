@@ -1,6 +1,6 @@
 /* ---------- gerçekçi çizim: bir kez çiz, sakla, her karede yapıştır ---------- */
 const tohum=n=>()=>(n=(n*16807)%2147483647)/2147483647;
-const RES=Math.min(2,devicePixelRatio||1),SPR={};
+const RES=DPR,SPR={};
 function tuval(w,h,ciz){const c=document.createElement("canvas");c.width=Math.ceil(w*RES);c.height=Math.ceil(h*RES);const eski=x;x=c.getContext("2d");x.scale(RES,RES);ciz();x=eski;return c}
 function sprite(key,w,h,ax,ay,ciz){return SPR[key]??={c:tuval(w,h,()=>{x.translate(ax,ay);ciz()}),w,h,ax,ay}}
 const bas=(s,a,b)=>x.drawImage(s.c,a-s.ax,b-s.ay,s.w,s.h);

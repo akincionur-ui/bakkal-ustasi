@@ -53,7 +53,7 @@
 <button type="button" class="oneri">Onur Bakkal</button><button type="button" class="oneri">Mehmet Bakkal</button><button type="button" class="oneri">Öz Kardeşler Bakkaliye</button>
 <button type="button" id="adok">Tabelayı as</button><button type="button" id="adiptal">Vazgeç</button></div></div>
 <script>
-let x;const cv=document.getElementById("c");x=cv.getContext("2d");const DPR=Math.min(2,devicePixelRatio||1);cv.width=360*DPR;cv.height=640*DPR;x.scale(DPR,DPR);
+let x;const cv=document.getElementById("c");x=cv.getContext("2d");let KAL="normal";try{KAL=localStorage.getItem("tezgah-kalite")||"normal"}catch(e){}const DPR=Math.min(KAL==="yuksek"?2:1.25,devicePixelRatio||1);let sonDok=0;addEventListener("pointerdown",()=>{sonDok=performance.now()},true);addEventListener("keydown",()=>{sonDok=performance.now()},true);cv.width=360*DPR;cv.height=640*DPR;x.scale(DPR,DPR);
 // tür: ad, fiyat, ağır mı, kırılır mı, en, boy
 const K={ekmek:["Ekmek",15,0,1,66,36],yumurta:["Yumurta",90,0,1,66,34],sut:["Süt",45,1,0,32,62],su:["Su",25,1,0,30,70],deterjan:["Deterjan",130,1,0,50,62],cay:["Çay",110,0,0,44,54],biskuvi:["Bisküvi",20,0,0,62,28],peynir:["Peynir",0,0,0,46,30],zeytin:["Zeytin",0,0,0,46,34],
  pirinc:["Pirinç",95,1,0,46,54,"cuval","#efe6cf"],un:["Un",70,1,0,46,56,"cuval","#e8d6b0"],seker:["Şeker",75,1,0,44,50,"cuval","#dfeaf5"],
@@ -409,7 +409,7 @@ function fxCiz(){if(rotT>0){x.fillStyle=`rgba(10,14,20,${Math.sin(rotT/.34*Math.
  x.globalAlpha=1;for(const q of fx.p){x.save();x.translate(q.a,q.b);x.rotate(q.r);x.globalAlpha=Math.min(1,son*2);x.fillStyle=q.c;x.fillRect(-q.w/2,-q.w/4,q.w,q.w/2);x.restore()}
  x.globalAlpha=1;if(L&&k>.9)tx("dokun, devam et",180,330,11,"#8f9ba7")}
 
-let last,hataN=0;window.__hata=[];function loop(now){if(now-(loop.t||0)<(S&&S.fps===60?12:29)){requestAnimationFrame(loop);return}loop.t=now;try{loop_(now);hataN=Math.max(0,hataN-.02)}catch(e){window.__hata.push(String(e&&e.stack||e).slice(0,300));if(window.__hata.length>5)window.__hata.shift();if(++hataN>3){card=null;fx=null;rotT=0;drag=null;hataN=0}try{x.save();x.fillStyle="rgba(120,0,0,.85)";x.fillRect(0,600,360,40);x.fillStyle="#fff";x.font="9px sans-serif";x.textAlign="left";const m=String(window.__hata.slice(-1)[0]).split("\n");x.fillText("HATA: "+m[0].slice(0,70),4,613);x.fillText((m[1]||"").trim().slice(0,70),4,626);x.restore()}catch(_){}}requestAnimationFrame(loop)}
+let last,hataN=0;window.__hata=[];function loop(now){if(now-(loop.t||0)<(S&&S.fps===60?12:S&&S.fps===30?29:(now-sonDok>45000?80:45))){requestAnimationFrame(loop);return}loop.t=now;try{loop_(now);hataN=Math.max(0,hataN-.02)}catch(e){window.__hata.push(String(e&&e.stack||e).slice(0,300));if(window.__hata.length>5)window.__hata.shift();if(++hataN>3){card=null;fx=null;rotT=0;drag=null;hataN=0}try{x.save();x.fillStyle="rgba(120,0,0,.85)";x.fillRect(0,600,360,40);x.fillStyle="#fff";x.font="9px sans-serif";x.textAlign="left";const m=String(window.__hata.slice(-1)[0]).split("\n");x.fillText("HATA: "+m[0].slice(0,70),4,613);x.fillText((m[1]||"").trim().slice(0,70),4,626);x.restore()}catch(_){}}requestAnimationFrame(loop)}
 let OYS=0,OYK=0,MC=null,MCbek=null;const sureYaz=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} sa ${m} dk`:`${m} dk`};
 function loop_(now){if(last!=null&&!document.hidden&&C.phase!=="name"){const r_=Math.min(1,(now-last)/1000);S.oynSn=(S.oynSn||0)+r_;OYS+=r_;if(Math.floor(OYS/3600)>OYK){OYK++;S.news=`${OYK} saattir oynuyorsun, bir mola ver!`;beep(520,.3)}}const d=durdu?0:Math.min(.05,(now-(last??now))/1000);last=now;t+=d;msgT-=d;workTick(d);if(MC)mcGuncelle(d);C.in+=C.angry?(C.phase=="bye"&&msgT<1.2?-d*3:0):d*2;if(!["night","stock","order","city","name","truck"].includes(C.phase)){const was=timeLeft;timeLeft-=d;if(was>0&&timeLeft<=0){say("Kapanış vakti, son müşteri!");beep(400,.3)}}
  if(!["bye","night","stock","order","city","name","truck"].includes(C.phase))C.mood=Math.max(5,C.mood-d*(C.rush?4:served?1:.4));
@@ -422,7 +422,7 @@ function loop_(now){if(last!=null&&!document.hidden&&C.phase!=="name"){const r_=
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.33";
+const SURUM="5.34";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -1087,7 +1087,7 @@ function dukkanKart(){const btns=[];
 /* harita */
 /* ---------- gerçekçi çizim: bir kez çiz, sakla, her karede yapıştır ---------- */
 const tohum=n=>()=>(n=(n*16807)%2147483647)/2147483647;
-const RES=Math.min(2,devicePixelRatio||1),SPR={};
+const RES=DPR,SPR={};
 function tuval(w,h,ciz){const c=document.createElement("canvas");c.width=Math.ceil(w*RES);c.height=Math.ceil(h*RES);const eski=x;x=c.getContext("2d");x.scale(RES,RES);ciz();x=eski;return c}
 function sprite(key,w,h,ax,ay,ciz){return SPR[key]??={c:tuval(w,h,()=>{x.translate(ax,ay);ciz()}),w,h,ax,ay}}
 const bas=(s,a,b)=>x.drawImage(s.c,a-s.ax,b-s.ay,s.w,s.h);
@@ -1492,7 +1492,7 @@ function panelCiz(){const el_=document.getElementById("pnic"),sat=(a,b,c="")=>`<
    for(const a in ARAC){const A=ARAC[a],n=S.fleet[a]||0,sart=aracSayisi()>=park()?`Park yeri dolu (${park()}): garaj aç ya da bir aracı bırak`:S.money<A.kira?`Kiralamak için ${para(A.kira)} lazım, kasanda ${para(S.money)}`:S.money<A.al?"Satın almaya paran yetmiyor, kiralayabilirsin":"";
     const L_=ADET||1e9,fk_=filo(a)-yoldaki(a),kAl=Math.max(0,Math.min(L_,park()-aracSayisi(),Math.floor(S.money/A.al))),kKi=Math.max(0,Math.min(L_,park()-aracSayisi(),Math.floor(S.money/A.kira))),kBi=S.kiralik[a]&&S.kiraGun?.[a]!==S.day?Math.max(0,Math.min(L_,S.kiralik[a],fk_)):0,kSat=Math.max(0,Math.min(L_,n,fk_));
     h+=`<div class="kart arac"><div><b>${A.ad}</b> ${n?`<i>${n} senin</i>`:""} ${S.kiralik[a]?`<i>${S.kiralik[a]} kirada</i>`:""}<small>${A.is}<br>Satın al ${para(A.al)} · haftalık bakım ${para(A.bakim)}<br>Kirala: haftalık ${para(A.kira)}</small>${ADET!==1?`<small>Seçili: alırsan ${kAl} araç = ${para(kAl*A.al)}${kSat?` · satarsan ${kSat} araç = +${para(kSat*A.al*.6)}`:""}</small>`:""}${sart?`<small class="eksi">${sart}</small>`:""}${S.kiralik[a]&&!(filo(a)>yoldaki(a)&&S.kiraGun?.[a]!==S.day)?`<small class="eksi">${S.kiraGun?.[a]===S.day?"Bu hafta kiraladın, haftaya bırakabilirsin.":"Araç seferde, dönünce bırakabilirsin."}</small>`:""}${n?(x_=>`<small class="${x_?"":"eksi"}">Elinde ${n} · seferde ${yoldaki(a)} · satılabilir ${x_}${x_?"":" (araç seferde, dönünce satabilirsin)"}</small>`)(Math.max(0,Math.min(n,filo(a)-yoldaki(a)))):""}</div><div>${dug("arac",a,ADET===1?"Satın al":`Al ×${kAl}`,kAl>0)}${dug("kirala",a,ADET===1?"Kirala":`Kirala ×${kKi}`,kKi>0,"gri")}${dug("birak",a,onT("birak",a,ADET===1?"Kirayı bitir":`Bitir ×${kBi}`),kBi>0,onC("birak",a))}${dug("sat",a,onT("sat",a,kSat>1?`Sat ×${kSat}`:"Sat "+para(A.al*.6)),kSat>0,onC("sat",a))}</div></div>`}}
- if(PNL==="finans")h+=`<h3>Oyun</h3>`+sat("Toplam oynama süresi",sureYaz(S.oynSn||0))+sat("Bu oturum",sureYaz(OYS))+dug("fps",0,S.fps===60?"Akıcılık: 60 kare (pil çok yer)":"Akıcılık: 30 kare (pil tasarrufu)",true,"gri")+slotBolumu(dug,onT,onC)+dug("bastan",0,"Sıfırdan başla (eskisi silinir)",true,"tam kirmizi");
+ if(PNL==="finans")h+=`<h3>Oyun</h3>`+sat("Toplam oynama süresi",sureYaz(S.oynSn||0))+sat("Bu oturum",sureYaz(OYS))+dug("fps",0,S.fps===60?"Akıcılık: 60 kare (pil çok yer)":S.fps===30?"Akıcılık: 30 kare":"Akıcılık: Pil tasarrufu (20 kare)",true,"gri")+dug("kal",0,KAL==="yuksek"?"Görüntü: Keskin (pil çok yer)":"Görüntü: Normal (pil tasarrufu)",true,"gri")+slotBolumu(dug,onT,onC)+dug("bastan",0,"Sıfırdan başla (eskisi silinir)",true,"tam kirmizi");
  {const y_=el_.scrollTop;el_.innerHTML=h;el_.scrollTop=y_}}
 let KRT=0,ADET=1;
 const krediYaz=(lim,dug)=>lim<10000?"":`<div style="margin:6px 0 10px"><input id="krTutar" type="text" inputmode="numeric" autocomplete="off" placeholder="İstediğin tutarı yaz (en çok ${para(lim)})" value="${KRT?KRT.toLocaleString("tr-TR"):""}" style="width:100%;box-sizing:border-box;padding:13px;font-size:16px;border-radius:10px;border:1px solid #3a4756;background:#0f151b;color:#fff"><div id="krOn" style="font-size:12px;color:#9fb0c0;margin:6px 2px 8px">${krediOnizle(KRT,lim)}</div>`+dug("kredi_yaz",0,"Yazdığım tutarı çek",true,"tam")+`</div>`;
@@ -1515,7 +1515,7 @@ document.getElementById("pn").addEventListener("click",e=>{const b=e.target.clos
  else if(a==="al"){const K_=KADRO[v];if(S.money<K_.ise)return;if(v==="tezgahtar"){S.money-=K_.ise;devral();S.staff=true;if(C.phase==="city")startStaff()}else{const k=Math.min(ADET||1e9,azami(v)-adet(v),Math.floor(S.money/K_.ise));if(k<=0)return;S.money-=k*K_.ise;S.crew[v]=(S.crew[v]||0)+k;S.news=`${k} ${K_.ad.toLowerCase()} işe alındı`;yetkiliAl()}}
  else if(a==="yetki"){if(S.staff&&tecrube()>=USTA)S.yetki=!S.yetki}
  else if(a==="cikar"){if(v==="tezgahtar"){devral();S.tec=0;S.yetki=false;S.staff=false;if(C.phase==="city")startStaff()}else{const k=Math.min(ADET||1e9,S.crew[v]||0);S.crew[v]-=k;S.news=`${k} kişi çıkarıldı`}}
- else if(a==="fps"){S.fps=S.fps===60?30:60;save()}
+ else if(a==="fps"){S.fps=S.fps===60?20:S.fps===30?60:30;save()}else if(a==="kal"){save();try{localStorage.setItem("tezgah-kalite",KAL==="yuksek"?"normal":"yuksek")}catch(e){}location.reload();return}
  else if(a==="slotsil"){localStorage.removeItem(SLOT(v))}
  else if(a==="adet")ADET=+v;
  else if(a==="arac"){const k=Math.min(ADET||1e9,park()-aracSayisi(),Math.floor(S.money/ARAC[v].al));if(k<=0)return;S.money-=k*ARAC[v].al;S.fleet[v]=(S.fleet[v]||0)+k;S.news=`${k} ${ARAC[v].ad} satın alındı`}
