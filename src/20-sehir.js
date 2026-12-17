@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.32";
+const SURUM="5.33";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -81,7 +81,7 @@ function sync(){for(const k in ARSALAR)if(k[0]==="Z")delete ARSALAR[k];Object.as
  if(S.depo==="rakip")S.taken.a=1;S.depo=isletme("depo").length?1:0}
 /* her haftaun başında bir kez */
 function yeniTur(){S.seen=S.day;S.sale=false;S.ignored=false;S.news="";S.rented=false;
- if(S.day>1){S.rp=Math.min(92,S.rp+1.2);S.trade.p=Math.round(clamp(S.trade.p*(.65+Math.random()*.75),5000,17000)/100)*100}
+ if(S.day>1){S.rp=Math.min(92,S.rp+1.2);S.trade.p=Math.round(clamp(S.trade.p*(.65+Math.random()*.75),5000,17000)/100)*100;const lm=S.trade.n>0||Object.values(S.plots).some(q=>q.t==="liman");if(lm&&Math.random()<.15){const OL=[["Kanal tıkandı, gemiler bekliyor","Konteyner fiyatları fırladı.",1.6],["Limanlar konteynerle doldu","Fiyatlar çöktü, alım fırsatı olabilir.",.55],["Limanda grev başladı","Yükleme durdu, fiyatlar yükseldi.",1.4],["Dövizde sert hareket","İthalat pahalandı, konteyner de.",1.3],["Yeni gemi hattı açıldı","Navlun düştü, fiyatlar geriledi.",.7]],e=OL[Math.floor(Math.random()*OL.length)];S.trade.p=Math.round(clamp(S.trade.p*e[2],5000,17000)/100)*100;gazeteGoster(e[0],e[1]+" Konteyner şimdi "+tl(S.trade.p)+".")}}
  S.jobs=isler();
  const yeni=RIVALS.find(r=>r.gun===S.day&&r.gun>1&&!S.alinan?.[r.ad]);
  if(yeni)gazeteGoster(`${yeni.ad} mahallede kapılarını açtı`,"Müşteri artık daha çok yere bölünüyor, esnaf yeni rakibi konuşuyor.",null,yeni.ad)
