@@ -9,7 +9,7 @@
 ## Teknik
 - Repo: akincionur-ui/bakkal-ustasi (main). Kaynak `src/`: `00-bas.html`, `10-cekirdek.js` (çekirdek, döngü, DPR, fps), `20-sehir.js` (şehir mantığı, `SURUM` burada), `30-cizim.js` (çizim, dokunma), `40-panel.js` (panel, araçlar, nakliye, personel), `99-son.html`.
 - Derleme: `python3 build.py` → `index.html`. Kontrol: `./kontrol.sh` (derleme + node --check + `tests/smoke.py`). Her yayından önce çalıştır.
-- Yayın: `git add -A && git commit && git -c push.negotiate=true push -u origin main`, sonra artifact güncelle (slug `0074ec65-3a89-425b-9ee5-2a0b6dd2472e`, dosya `index.html`, `base_version` = son sürüm; son: `1797545011-0763`).
+- Yayın: `git add -A && git commit && git -c push.negotiate=true push -u origin main`, sonra artifact güncelle (slug `0074ec65-3a89-425b-9ee5-2a0b6dd2472e`, dosya `index.html`, `base_version` = son sürüm; son: `1797545544-0cf3`).
 - Test: Playwright (chromium) çalışır; ağ yok, paket kurulamaz. Dokunma testlerinde rastgele olay kartları araya girebilir (oyun hatası değil). Yama için python3 -I betikleri; her değişiklik tam bir kez eşleşmeli.
 - Önemli kavramlar: `S` oyun durumu; `card` kart sistemi (btns fn "yeni-kart"/"yine"); `things()` çizilen nesneler; `bosKaro`/`cityTap` dokunma; `araziBedel`, `evYik`, `araziAl`; `gazeteGoster` gazete kartı; `yeniTur` hafta başı; `gunSonu`; `KADRO`, `ARAC`, `YUK`; `nakCarpan/nakKota/nakRisk`. Oyun içi "gün" = hafta (52 haftalık sezon). Dokunma: kutu çakışmaları yüzünden en yakın boş karo/plot seçimi `cityTap_` içinde.
 
