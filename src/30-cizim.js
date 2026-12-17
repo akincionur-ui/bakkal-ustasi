@@ -95,6 +95,7 @@ function things(){const L=[],used=new Set();const gorunur=(gx,gy)=>{const{a,b}=i
  for(const k of acikArsa()){if(S.merkezG&&ARSALAR[k][0]===S.merkezG[0]&&ARSALAR[k][1]===S.merkezG[1])continue;const p=S.plots?.[k];if(p){const T=TIP[p.t],G=grupBul(k);if(G.length>1){const lv=Math.max(...G.map(j=>S.plots[j].lv));
     add(ARSALAR[k],{id:"plot",k,t:p.t,dev:true,tab:S.plots[G.slice().sort()[0]].tab||0,adT:S.plots[G.slice().sort()[0]].ad,c:T.c,awn:T.awn,w:84,z:T.z+12+8*Math.min(3,G.length-1)+(lv-1)*8,me:true,grup:G,bos:G.some(j=>malli(S.plots[j])&&!stokGun(S.plots[j]))});continue}
    add(ARSALAR[k],{id:"plot",k,t:p.t,tab:p.tab||(p.neon?4:0),adT:p.ad||T.ad,ad:`${p.ad||T.ad}${p.lv>1?" "+p.lv:""}${malli(p)&&!stokGun(p)?" · MAL YOK":""}`,c:T.c,z:T.z+(p.lv-1)*(p.t==="ev"?15:12),w:70,awn:T.awn,me:true})}
+   else if(S.rb?.[k]){const b=S.rb[k],r=S.rk2[b.r],T=TIP[b.t];add(ARSALAR[k],{id:"plot",k,t:b.t,ad:`${r.ad.split(" ")[0]} · ${T.ad}${b.lv>1?" "+b.lv:""}`,c:r.c,awn:shade(r.c,.7),z:T.z+(b.lv-1)*15,w:70,rc:r.c})}
    else add(ARSALAR[k],S.taken?.[k]?(S.taken[k]==="d"?{id:"plot",k,ad:"Demir",c:"#6a3a40",z:42,w:68,awn:"#2c1a1d"}:{id:"plot",k,ad:S.taken[k]==="r"?"Rakip":S.taken[k],c:["#7b6f78","#6f7f8c","#8a7a62","#6c7f73","#85707f"][S.taken[k].length%5],z:24+(S.taken[k].length%3)*8,w:66}):S.ihaleYer?.k===k&&S.ihaleYer.tip?{id:"plot",k,t:S.ihaleYer.tip,ad:"İHALE · "+TIP[S.ihaleYer.tip].ad,c:TIP[S.ihaleYer.tip].c,awn:TIP[S.ihaleYer.tip].awn,z:TIP[S.ihaleYer.tip].z+12,w:70}:{id:"plot",k,lot:true})}
  for(const a of avmListe())if(S.avm?.[a.id])add(a.g,{id:"avm",av:a.id,ad:`${S.name||""} AVM`,c:"#d8d2c4",z:40+S.avm[a.id].lv*16,w:150,me:true});
  add(LG,{id:S.port?"port":"portyeri",z:S.port?60:20,me:true});
@@ -152,7 +153,7 @@ function drawThing(o){const{a,b}=iso(o.gx,o.gy);if(a<-120||a>480||b<-20||b>760)r
    else if(o.id==="tabela"){cizgi(a,b-2,a,b-24,"#3f352a",2);sign(`${o.sm.ad.toLocaleUpperCase("tr-TR")} · ${o.sm.kisa}`,a,b-30,"#8a6a2eee","#fff")}
    else if(o.id!=="bos"){cizgi(a,b-2,a,b-13,"#3f352a",1.5);sign(ozelMi(o.k)?"SENİN ARSAN":"BOŞ",a,b-17,ozelMi(o.k)?"#1f5c48cc":"#1c242dcc",ozelMi(o.k)?"#fff":"#e0bd75",6.5)}return}
  bas(o.id==="avm"?avmBina(o):o.dev?devBina(o):bina(o),a,b);
- if(o.ad&&o.tab>0)tabelaCiz(o.adT||o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.tab);else if(o.ad)sign(o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.id==="mine"?"#8a6a2eee":o.me?"#1f5c48ee":"#6e3432ee")}
+ if(o.ad&&o.tab>0)tabelaCiz(o.adT||o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.tab);else if(o.ad)sign(o.ad,a,b-o.z-(o.t==="garaj"||o.t==="depo"?26:30),o.id==="mine"?"#8a6a2eee":o.me?"#1f5c48ee":o.rc||"#6e3432ee")}
 const GO={a:118,b:580,w:124,h:52},JOB={a:8,b:580,w:104,h:52},HELP={a:248,b:580,w:104,h:52},PEN={a:292,b:12,w:58,h:26};
 function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();cam??={x:180,y:246};
  x.save();x.translate(180,320);x.scale(ZM,ZM);x.translate(-180,-320);
@@ -184,11 +185,13 @@ function drawCity(){semtKontrol();const now=performance.now()/1000,sh=share();ca
  tx(`${label(S.day)} · ${saatYazi(anlik())}${calisan()?` · ${calisan()} çalışan`:""}`,16,53,11,"#c9d2dc","left");tx(`${tl(S.money||0)}`,344,53,15,S.money<0?"#ff8a7a":"#e0bd75","right");
  {const l=seviye(),a=XPGEREK(l),b=XPGEREK(l+1),p=clamp((xpPuan()-a)/(b-a),0,1);rr(16,62,328,12,"#2a3340",5);rr(16,62,Math.max(10,328*p),12,"#c99a3e",5);tx(`Sv ${l+1}'e %${Math.floor(p*100)}`,180,68,8,"#fff")}
  if(S.bossAktif){rr(12,83,336,17,"#1a222bee",6);tx(`Sen ${benimSayi()}`,20,91.5,10,"#7fe0b4","left");tx(S.kazandi?"ŞEHİR SENİN":`ŞEHİR YARIŞI · hedef ${YARIS}`,180,91.5,9,"#e0bd75");tx(`Demir ${demirSayi()}`,340,91.5,10,"#ff9a8a","right")}
- if(S.news){const ny=S.bossAktif?103:85;rr(12,ny,336,20,"#1a222bee",8);fit(S.news,180,ny+10,318,11,"#f0a097")}
+ if(S.rk2){rr(12,83,336,17,"#1a222bee",6);tx(`Sen ${benimSayi()}`,20,91.5,10,"#7fe0b4","left");tx(`Kartal ${rkBina(0).length}`,180,91.5,10,"#8cc4ff");tx(`Aslan ${rkBina(1).length} ›`,340,91.5,10,"#ff9a8a","right")}
+ if(S.news){const ny=S.bossAktif||S.rk2?103:85;rr(12,ny,336,20,"#1a222bee",8);fit(S.news,180,ny+10,318,11,"#f0a097")}
  rr(0,572,360,68,"#1a222bf2",0);
  const w=S.work;
  [[JOB,"#8a6427","Nakliye",S.trips?.length?`dönüş ${Math.ceil(Math.min(...S.trips.map(q=>q.left)))} sn`:"sefer yolla"],[GO,"#24705a",S.staff?"Dükkân":"Tezgâha geç",S.staff?"yönet":w&&!w.yari?"çırak satışta":`${Math.round(vSure())} sn = 3 saat`],[HELP,"#3d5f86","Eleman",S.staff?"çalışıyor":"eleman al"]].forEach(([r,c,t1,t2])=>{rr(r.a,r.b,r.w,r.h,c,8);tx(t1,r.a+r.w/2,r.b+20,13,"#fff");tx(t2,r.a+r.w/2,r.b+38,10,"#ffffffbb")});
  if(rafBos()){rr(DOLDUR.a,DOLDUR.b,DOLDUR.w,DOLDUR.h,"#b3261e",10);tx(`RAFLAR AZALDI${malsiz().length?` · ${malsiz().length} dükkân malsız`:""} · detay`,180,DOLDUR.b+DOLDUR.h/2,12,"#fff")}
+ rehberCiz();
  if(w){rr(12,544,336,22,"#1a222bee",8);rr(16,548,Math.max(12,328*clamp(1-w.left/(w.sure||SURE),0,1)),14,"#24705a",6);fit(`${w.staff?"Eleman":w.yari?"Elemansız satış":"Çırak"}: ${w.ok} müşteri · bugünkü ciro ${tl(S.gun.sales+w.sales)}`,180,555,316,10,"#fff")}
  if(msgT>0){rr(20,518,320,22,"#e9edf1",8);fit(msg,180,529,306,11,"#15191e")}
  if(MC)mcCiz();if(card)drawCard();fxCiz()}
@@ -206,6 +209,8 @@ function cityTap_(p){
   return}
  let akt=null;
  if(rafBos()&&inr(p,DOLDUR))akt=()=>raflarKart();
+ else if(rehberAdim()&&inr(p,RHB))akt=()=>rehberKart();
+ else if(S.rk2&&inr(p,{a:12,b:80,w:336,h:22}))akt=()=>yarisKart();
  else if(inr(p,GO))akt=()=>{if(S.work&&!S.work.yari&&!S.work.staff)say("Dükkân çırakta.");else if(S.staff)dukkanKart();else{devral();morning()}};
  else if(inr(p,JOB))akt=()=>nakliyeKart();
  else if(inr(p,HELP))akt=()=>elemanKart();
@@ -216,7 +221,7 @@ function cityTap_(p){
  else if(inr(p,ISIM))akt=()=>{if(S.yapi?.merkez&&S.merkezG){bolgeGit(S.merkezG);S.news="Holding Merkezi"}else yapiKart(YAPILAR.find(q=>q.id==="merkez"))};
  else if(siradaki()&&inr(p,SBTN))akt=()=>{const m=siradaki();yapiGoster(m);yapiKart(m)};
  else if(risk().d&&inr(p,RBTN))akt=()=>riskKart();
- if(!akt&&(p.y<84||p.y>572))return;
+ if(!akt&&(p.y<(S.rk2?102:84)||p.y>572))return;
  pan={x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:false,akt}}
 const ptr=new Map();let twist=null;
 cv.addEventListener("pointerdown",e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===2&&C.phase==="city"){const[a_,b_]=[...ptr.values()];twist={a0:Math.atan2(b_.y-a_.y,b_.x-a_.x),done:false,d0:Math.hypot(b_.x-a_.x,b_.y-a_.y),z0:ZM};pan=null}});

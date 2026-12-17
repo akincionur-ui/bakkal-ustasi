@@ -74,7 +74,7 @@ const sermaye=()=>S.money+stokDegeri()+plotStokDegeri()+aracDegeri()+binaDegeri(
 function openPanel(tab="finans"){sync();PNL=tab;document.getElementById("pn").style.display="flex";panelCiz()}
 function panelKapa(){PNL=null;document.getElementById("pn").style.display="none";save()}
 /* her şeyi silip baştan: isim kalır */
-function sifirla(){S={name:S.name,oynSn:S.oynSn,day:1,money:CAPITAL+25000*prestij(),debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
+function sifirla(){S={name:S.name,oynSn:S.oynSn,rehber:0,day:1,money:CAPITAL+25000*prestij(),debt:DEBT,up:{},book:[],rep:70,stock:{peynir:2000},lots:{},expired:{},risky:[]};served=0;cam={x:180,y:246};durdu=false;card=null}
 /* oyun kayıtları: 3 yuva; yeni oyun açarken eskisini sakla, istediğinde geri dön */
 const SLOT=n=>"tezgah-slot-"+n,slotOku=n=>{try{const k=JSON.parse(localStorage.getItem(SLOT(n)));return k&&k.stock?k:null}catch{return null}},slotBos=()=>[1,2,3].find(n=>!slotOku(n));
 function slotBolumu(dug,onT,onC){let h=dug("yeni_sakla",0,slotBos()?"Yeni oyun başlat<br><small>şu anki oyunu saklar, sonra geri dönebilirsin</small>":"Kayıt yuvaları dolu (3), birini sil",!!slotBos(),"");
