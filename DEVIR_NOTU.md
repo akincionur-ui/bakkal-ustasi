@@ -39,3 +39,4 @@ Diğer fikirler: belediye başkanı seçimi, transfer/altyapı, toplu mal alma d
 - Seviye atlama: havai fişek, sarsıntı, `fanfar()` (müzik kapalıysa susar), "yeni açıldı" listesi.
 - Seviye kilitleri: `ACILIS` (1 ev/fırın, 3 manav/depo/market, 5 kafe/garaj, 7 kasap/pastane, 9+ diğerleri). Tüm kayıtlarda geçerli.
 - İki rakip (`S.rk2`, `S.rb`): yalnız yeni oyunda; Demir Holding o oyunlarda çıkmaz. Denge tavanı `rakipTur` içinde.
+- v5.47 (yalnız yeni oyun, `S.rk2`): dükkân personel maaşı 1/4, `XPYENI` seviye eğrisi, rakipler de maaş öder. Bot ölçümü (yaklaşık): Sv5 3. hafta, Sv7 5. hafta, Sv9 12. hafta.

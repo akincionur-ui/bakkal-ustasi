@@ -324,7 +324,9 @@ const DEVAM={a:90,b:330,w:180,h:52};
 function durCiz(){if(durdu){x.fillStyle="#0b0f15d9";x.fillRect(0,0,360,640);tx("Oyun durdu",180,286,24,"#ffe9bd");rr(DEVAM.a,DEVAM.b,DEVAM.w,DEVAM.h,"#24705a",12);tx("Devam et",180,DEVAM.b+DEVAM.h/2,17,"#fff");return}
  const g=!card&&durTus();if(!g)return;rr(g.a,g.b,g.w,g.h,"#000b",7);tx(g.w>44?"Durdur":"Dur",g.a+g.w/2,g.b+g.h/2,11,"#fff")}
 /* seviye + gün/seviye patlamaları */
-const XPGEREK=l=>Math.round(60*Math.pow(l-1,1.9));
+/* yeni oyun (S.rk2): orta seviyeler daha sık gelir */
+const XPYENI=[0,0,60,200,450,800,1250,1750,2100,2500,3300,4300,5500,7000,8300,9700];
+const XPGEREK=l=>S.rk2&&XPYENI[l]!=null?XPYENI[l]:Math.round(60*Math.pow(l-1,1.9));
 const xpPuan=()=>{const P=Object.values(S.plots||{});return (S.rehber||0)*70+Math.min(benimSayi(),60)*30+((S.day||1)-1)*25+Math.floor(120*Math.log10(1+Math.max(0,S.money||0)/10000))+P.reduce((t,p)=>t+p.lv*12+(p.tab||0)*15,0)+calisan()*8+Object.keys(S.yapi||{}).length*150+(S.port?(S.port.lv||1)*250:0)+(S.yapi?.merkez?(S.merkezLv||1)*300:0)+Object.values(S.sehir||{}).reduce((t,o)=>t+Object.keys(o).length*100,0)+Object.keys(S.alinan||{}).length*100+Object.keys(S.avm||{}).length*200+(S.kazandi?300:0)};
 const hamSev=()=>{const p=xpPuan();let l=1;while(p>=XPGEREK(l+1))l++;return l};
 const seviye=()=>Math.max(hamSev(),S.lvl||1);

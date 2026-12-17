@@ -32,7 +32,9 @@ function calisanDetay(){const D=[],ekle=(ad,n)=>{if(n>0)D.push([ad,Math.round(n)
 const calisan=()=>calisanDetay().reduce((t,q)=>t+q[1],0);
 const kisiMaas=()=>Math.round(800*(1+(seviye()-1)*.02));
 const binaPersonel=()=>calisanDetay().reduce((t,q)=>t+(q[0]==="Ana dükkân ve ekip"||q[0]==="Satın alınan işletmeler"?0:q[1]),0);
-const binaMaas=()=>Math.round(binaPersonel()*kisiMaas()*(S.crew?.ik?.95:1));
+/* yeni oyun (S.rk2): dükkân personelinin yükü dörtte bir, küçük dükkân da kazandırsın */
+const dukkanPersonel=()=>Object.values(S.plots||{}).reduce((t,p)=>t+(TIP[p.t].g?(CAL_TIP[p.t]||0)*(p.lv||1):0),0);
+const binaMaas=()=>Math.round((binaPersonel()-(S.rk2?.75*dukkanPersonel():0))*kisiMaas()*(S.crew?.ik?.95:1));
 const isElemanlari=()=>Object.values(S.plots||{}).filter(p=>p.eleman).length;
 const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+isElemanlari()*KADRO.tezgahtar.maas+(S.sevk?SEVK_MAAS:0)+alinanMaas()+binaMaas();
 const seviyeTop=t=>isletme(t).reduce((n,p)=>n+p.lv,0);

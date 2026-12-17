@@ -2,7 +2,7 @@
 const DEVIR=500,ARSA=400000,MARKET=3000,SURE=60,UCRET=180,ISE=1000,MUDUR_SART=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* her yayında bir artır: ekranda görünür, güncellendiği anlaşılır */
-const SURUM="5.46";
+const SURUM="5.47";
 const TIP={ev:{ad:"Ev",kur:30000,kira:0,gelir:1500,g:null,c:"#cdbb9c",z:30,info:"Alırsın, kiraya verirsin. Riski yok."},
  depo:{ad:"Depo",kur:20000,kira:800,g:null,c:"#8f8574",z:24,info:"Toptancıda mal %10 ucuz. Market için şart."},
  firin:{ad:"Fırın",kur:8000,kira:600,g:[800,4500],c:"#a8754f",z:28,awn:"#8d4038",info:"Küçük ama hızlı döner."},
@@ -622,7 +622,7 @@ const acilanlar=(a,b)=>[...Object.keys(ACILIS).filter(t=>ACILIS[t]>a&&ACILIS[t]<
 const rkBina=i=>Object.entries(S.rb||{}).filter(([,b])=>b.r===i);
 const rkServet=i=>S.rk2[i].para+rkBina(i).reduce((t,[,b])=>t+TIP[b.t].kur*b.lv,0);
 const rkSayi=()=>Object.keys(S.rb||{}).length;
-const rkKar=b=>{const g=TIP[b.t].g;if(!g)return TIP[b.t].gelir||0;const o=(g[0]+g[1])/2,c=b.lv*(1+.1*(b.lv-1));return Math.round(KAT*o*c-o*c*.8-TIP[b.t].kira)};
+const rkKar=b=>{const g=TIP[b.t].g;if(!g)return TIP[b.t].gelir||0;const o=(g[0]+g[1])/2,c=b.lv*(1+.1*(b.lv-1));return Math.round(KAT*o*c-o*c*.8-TIP[b.t].kira-(CAL_TIP[b.t]||0)*b.lv*kisiMaas()*.25)};
 function rkKur(i,k,t){S.taken[k]=S.rk2[i].ad;S.rb[k]={t,lv:1,r:i}}
 function rakipKur(){S.rk2=[{ad:"Kartal Market",c:"#2f6fb0",para:6000,hiz:.9},{ad:"Aslan Ticaret",c:"#b0472f",para:6000,hiz:.65}];S.rb={};
  S.rk2.forEach((r,i)=>{const b=bosArsa();if(b.length)rkKur(i,b[rnd(b.length)],"firin")})}
