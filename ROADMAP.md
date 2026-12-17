@@ -1,4 +1,4 @@
-# Bakkal Ustası: yol haritası (tam zamanlı kapitalizm oyunu)
+# Tezgâhtan Tahta: yol haritası (tam zamanlı kapitalizm oyunu)
 
 Hedef: bir insanın doğumdan ölüme oynayabileceği, bakkaldan imparatorluğa uzanan derin bir oyun. Level 120+, minimal ama güzel, sonunda 3D.
 

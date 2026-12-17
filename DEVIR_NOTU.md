@@ -1,4 +1,4 @@
-# Bakkal Ustası: Tezgâh — Devir Notu (v5.43, 18 Aralık 2026)
+# Tezgâhtan Tahta (eski adı: Bakkal Ustası: Tezgâh) — Devir Notu (v5.43, 18 Aralık 2026)
 
 ## Proje ve kullanıcı
 - Telefonda (iPhone, Safari / Claude uygulaması) oynanan, bakkaldan imparatorluğa giden izometrik canvas oyunu. Tek dosya (`index.html`).

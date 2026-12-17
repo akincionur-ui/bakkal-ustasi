@@ -1,4 +1,4 @@
-# Bakkal Ustası: Tezgâh
+# Tezgâhtan Tahta
 
 Telefonda oynanan, bakkaldan imparatorluğa uzanan izometrik oyun.
 
