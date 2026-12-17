@@ -34,7 +34,7 @@ Diğer fikirler: belediye başkanı seçimi, transfer/altyapı, toplu mal alma d
 - Telefonda pil/ısınma etkisi ölçülemedi (headless ölçüm: kare süresi düştü).
 - Gerçek cihazda dokunma hissi ve kayıt yuvası yenilemesi doğrulanmadı.
 
-## v5.45–5.46 (yayın onayı bekliyor)
+## v5.45–5.46 (yayında)
 - İlk 10 dakika: 7 görevlik rehber (`REHBER`, `S.rehber`), yalnız yeni oyunda.
 - Seviye atlama: havai fişek, sarsıntı, `fanfar()` (müzik kapalıysa susar), "yeni açıldı" listesi.
 - Seviye kilitleri: `ACILIS` (1 ev/fırın, 3 manav/depo/market, 5 kafe/garaj, 7 kasap/pastane, 9+ diğerleri). Tüm kayıtlarda geçerli.
