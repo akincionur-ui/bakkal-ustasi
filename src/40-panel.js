@@ -38,7 +38,7 @@ const maaslar=()=>Object.keys(KADRO).reduce((t,r)=>t+adet(r)*KADRO[r].maas,0)+is
 const seviyeTop=t=>isletme(t).reduce((n,p)=>n+p.lv,0);
 const azami=r=>r==="kasiyer"?3+2*isletme("sube").length:r==="sofor"?6+2*seviyeTop("garaj"):r==="mudur"?1+Math.floor(isletme().filter(malli).length/4):1;
 /* genel müdür dükkânın rafını da her an takip eder */
-const bakim=()=>(1+Math.max(0,aracSayisi()-5)/30)*Object.keys(ARAC).reduce((t,a)=>t+(S.fleet?.[a]||0)*ARAC[a].bakim+(S.kiraGun?.[a]===S.day?0:(S.kiralik?.[a]||0)*ARAC[a].kira),0);
+const bakim=()=>Object.keys(ARAC).reduce((t,a)=>t+(S.fleet?.[a]||0)*ARAC[a].bakim+(S.kiraGun?.[a]===S.day?0:(S.kiralik?.[a]||0)*ARAC[a].kira),0);
 const filo=a=>(S.fleet[a]||0)+(S.kiralik[a]||0);
 const gider=()=>Math.round((rent()+bakim())*(S.crew?.cfo?.97:1))+maaslar()+(S.sigorta?sigortaUcreti():0);
 const nakCarpan=()=>1/(1+Math.max(0,aracSayisi()-8)/12),nakKota=()=>10+6*isletme("garaj").reduce((t,q)=>t+q.lv,0),nakKal=()=>Math.max(0,nakKota()-(S.nakSay||0)),nakRisk=()=>Math.min(.3,Math.max(0,aracSayisi()-10)*.003);
